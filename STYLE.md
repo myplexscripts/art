@@ -144,7 +144,7 @@ Four inks are shared by every palette: **cream** `#f2e5c3`, **gold** `#f0bd4d`, 
 | Clouds | Horizontal pills, 180–480 long and 12–30 thick, in pairs, one step lighter or darker than what is behind. For rain or storm, up to 1100 by 85 |
 | Fog | Larger pills, up to 1200 by 115, in three pale tones, in front of and behind the hero. Never hides more than a quarter of the hero, or the place where it meets the ground |
 | Mist in valleys | `mist`: a low bank of several overlapping pills of different lengths, lying where two hills meet, partly behind the nearer hill. Never one lone pill |
-| Stars | Four-pointed, 4–10 across, 150 or so, thinner near the orb. None in rain, snow, fog, daylight or at sunset |
+| Stars | Four-pointed, 4–10 across, 150 or so, thinner near the orb. None in rain, snow, fog or daylight, or at sunrise or sunset |
 | Rain | Pale slanted lines over the whole scene, plus `ripples` on water. At night the moon still shows, partly behind storm cloud |
 | Flat-topped trees | A wide flat oval canopy on a forked trunk |
 | Mountains | One polygon with a jagged top; optional lit cap as a second flat shape |
@@ -152,7 +152,7 @@ Four inks are shared by every palette: **cream** `#f2e5c3`, **gold** `#f0bd4d`, 
 | Pines | 3–6 stacked triangles in one ink |
 | Round trees, bushes | Overlapping solid circles on a short trunk, one ink |
 | Buildings | A block with one shaded side face, a cornice line and rows of windows. The street is two or three flat bands with a kerb line |
-| Balloons, airships, domes | One outline, 5–9 gores or stripes that follow its curve, a band or trim, and what hangs beneath: ropes, basket, a person or sandbags |
+| Balloons, airships, domes | One silhouette, 5–9 gores or stripes that follow its curve, a band or trim, and what hangs beneath: ropes, basket, a person or sandbags |
 | Mesas | A flat-topped block on sloping skirts |
 | Cacti | Upright bars with round tops and one or two bent arms |
 | Water | 7–11 stacked wavy bands alternating three inks, with short cream dashes along the crests |
@@ -418,7 +418,7 @@ const meteor = (c, W, HY, t, seed) => sometimes(t, 14, .9, .55, seed, (u, r) => 
 
 // ===== SCENE: replace only this block =====
 // overhead: true tells the check that there is no horizon.
-// hero(G, t) gives the hero's box as [x, y, width, height], so the check can measure it.
+// hero(G, t) gives the hero's box as [x, y, width, height] in the same units as W and H, so the check can measure it.
 // make(W, H) lays the scene out once per screen size. paint(c, p, t, G) draws one moment: t is seconds, p is t / 30.
 const scene = (() => {
   const title = 'Harbour Light', P = PALETTES.blueNight, extras = [], seed = seedOf(title);
@@ -490,6 +490,7 @@ else {
 
 // ===== SHEET: the views to look at before delivering =====
 function sheet() {
+  document.documentElement.style.cssText = document.body.style.cssText = 'height:auto;overflow:auto'; art.style.display = 'none';
   const box = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'sheet' }));
   const view = (w, h, t, grey) => { const m = Math.max(2, 1000 / w), d = Object.assign(document.createElement('canvas'), { width: w, height: h }), q = d.getContext('2d'); if (grey) d.style.filter = 'grayscale(1)'; Object.assign(art, { width: Math.round(w * m), height: Math.round(h * m) }); drawAt(ctx, layout(art.width, art.height), t); q.imageSmoothingQuality = 'high'; q.drawImage(art, 0, 0, w, h); box.append(d); };
   for (const t of [40, 40.3, 40.6, 40.9, 300]) view(560, 350, t);
@@ -600,6 +601,8 @@ Run `?audit` and get **PASS on every line**. **A pass does not mean the picture 
 | Near trees swallow a phone screen | Cap their height at about 500 units times `big` |
 | Colours sampled from a photo | Go back to the palette |
 | The audit reports a pop | Hold that moment with `?t=` just before and after it. Usually a looping part starts or ends at full size, or a knee flips from one side to the other |
+| Curves look like many-sided polygons in the close-up | Use `blob`, `limb` or `oval`; keep `poly` for straight-edged things |
+| One big empty block of ground on a phone | Split it into three to five bands, or add another ridge, treeline or stretch of water |
 | Everything moving at one speed | Unmatched `osc` rates and different layer depths |
 | Generic scattered shapes | Fewer objects, each with one telling detail |
 | Style drifting towards the Dreamscapes, After Hours, or wavz.us Holiday and New Year scenes | They are separate variations: outlines, transparency, or 34–120 inks. Do not copy them, even for a festive subject |
