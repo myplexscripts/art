@@ -99,7 +99,7 @@ The **Dreamscapes** series contains six original illustrated places. Flat archit
 
 Their palettes stay within each scene's inks. Standard Canvas 2D paths and time-based motion allow the same artwork to recompose for mobile Safari, portrait and landscape screens. [View the Dreamscapes](docs/dreamscapes-preview.png) or [watch their motion](docs/dreamscapes-motion.mp4); these exported previews contain no grain.
 
-The **Almanac** series is original: the four seasons, a city, a skylight and a mountain railway. It has its own style, [Gouache](STYLE.md): broad opaque brushwork shaded by one light, in true perspective, with wind, water, falling leaves and people moving by physical rules. The engine is `live/cutlight.js`; section 9 of `STYLE.md` holds a copy of it, so change both together. Each scene borrows the sound of an existing one.
+The **Almanac** series is original: the four seasons, a city, a skylight and a mountain railway. It has its own style, [Gouache](STYLE.md): broad opaque brushwork shaded by one light, in true perspective, with wind, water, falling leaves and people moving by physical rules. The engine is `live/gouache.js`; section 9 of `STYLE.md` holds a copy of it, so change both together. Each scene borrows the sound of an existing one.
 
 - **First Blossom** (`?scene=firstblossom`): spring. A child swings from an old cherry over a stream; ducks go by and petals drift down.
 - **Sunflower Hour** (`?scene=sunflowerhour`): summer. A lane between sunflowers, a wind pump turned by the gusts, swallows, bees and distant thunderheads.
