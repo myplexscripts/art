@@ -19,7 +19,7 @@ Do not ask the user about style. Everything about style is settled here. Ask onl
 Title:     two or three words, a place or a moment ("Night Train", "Fog Bank")
 Hero:      ONE thing the eye lands on
 Support:   two or three smaller things that belong with it
-Framing:   open landscape | through a window | object on a ledge | underwater | space | travelling | overhead
+Framing:   open landscape | through a window | object on a ledge | underwater | space | travelling | looking up | overhead
 Palette:   one name from section 4
 Light:     where the moon, sun or lamp is, and what it lights
 Layers:    sky / far / middle / hero / near silhouette
@@ -58,14 +58,15 @@ Take **content and composition** from the image. Take **nothing** about its rend
 Then:
 
 1. Choose the palette by time and weather, **not** by matching pixels.
-2. Straighten the camera. A slanted, tilted or fisheye view becomes a level side view. Only an image taken from directly above stays that way, using the overhead framing.
+2. Straighten the camera. A slanted, tilted or fisheye view becomes a level side view. Two exceptions keep their angle: an image taken from directly above uses the overhead framing, and one that looks up uses the looking-up framing.
 3. A close-up of an object becomes "object on a ledge", with a simple window or room behind it.
 4. Lens stars and bright lamps become a small solid disc, with one or two flat rings if it matters.
 5. Lattice, foliage and crowds become a few bold repeats. Count what you see, then draw about a third.
 6. People in the background become tiny simple figures, or are left out. A person who is the subject follows "Figures and animals" in section 5. Never attempt a likeness.
 7. A view from high up becomes level: put the hero on a hill or headland, with the water or land behind it.
-8. If no sun or moon is visible, add one on the side the light comes from.
-9. If the image is itself an illustration in another style, still convert it. Do not blend styles.
+8. If no sun or moon is visible, add one on the side the light comes from. Leave it out when a lamp, sign or beam already is the light.
+9. Glow, fog and light beams become stepped flat shapes; see "A beam of light" in section 5.
+10. If the image is itself an illustration in another style, still convert it. Do not blend styles.
 
 ## 3. Composition
 
@@ -138,6 +139,7 @@ Four inks are shared by every palette: **cream** `#f2e5c3`, **gold** `#f0bd4d`, 
 | Moon or sun | One flat disc in the palette's `orb` ink, radius 60–115 (180 for a huge sun) |
 | Crescent moon | `crescent`, for a quiet night where the moon is not the main light |
 | Its glow | Three concentric flat discs, radii about 720, 480 and 260, stepping from `sky` towards a lighter ink. For a huge sun use 900, 620 and 380 |
+| A beam of light | A flat wedge that repaints each sky band it crosses in the next lighter ink, with a narrower wedge two inks lighter inside it. End it in a curve or behind something, never in a point. `clip()` to each band in turn |
 | Glow in banded palettes | None. The bands do that job, so leave the rings out |
 | Earth or a planet | A solid disc, radius 100–260, with two or three flat land or band shapes and one curved night side. The rings go round it |
 | Sky without rings | Three or four flat horizontal bands |
@@ -225,6 +227,7 @@ Rules:
 - **Object on a ledge:** as above, but the object is the hero, 0.25–0.4 of the height, and the view is simplified to sky, orb and one skyline.
 - **Underwater:** sky bands become water bands, light at the top and dark below, with hard-edged light shafts from the surface. The seabed is the "horizon", at 0.72–0.85 of the height. Use `sea`, `bubbles` and `fish` from the kit. The sun becomes a flat oval patch at the surface. Kelp and rock replace the plants. There are no stars, clouds or rings.
 - **Space:** near-black sky, dim rings, one large body, a lit horizon of ground or limb.
+- **Looking up:** for wires, signals, treetops, towers or anything rising. The horizon drops to 0.85–0.95 of the height, with only a low strip of roofs or treetops along the bottom. Lines such as wires may cross the picture at a slant, but anything that hangs or stands stays upright, give or take a few degrees of swing. Use a banded palette, darkest at the top.
 - **Travelling:** for anything that walks, runs, drives or sails across the scene. The hero holds its place and the land scrolls the other way. The ground under the feet moves at exactly walking speed, which `step` gives you, so feet never slide. Other layers move at a share of that: far 0.03, middle 0.2, just behind 0.6, near 1.3. Near plants stay **below** the hero's feet, since tall ones would sweep across it. Use `passing` for repeated objects.
 - **Overhead:** for one animal, boat or traveller seen from directly above. No horizon, sky, orb or stars. The whole picture is one ground or water ink, broken by one or two large curved areas in neighbouring inks. The hero is 0.25–0.4 of the width near the middle, or up to 0.5 in portrait, seen exactly from above, and holds its place while the ground scrolls past at 20–60 units a second. Section 3's horizon, five layers and near silhouette do not apply. The layers are bed, things on the bed, hero, surface, and an occasional flyer. The hero has both eyes and matched fins or limbs on each side, and points up or up and sideways. A swimmer bends in one slow wave that grows towards the tail. Use `lilyPad` and `rings` from the kit, and set `overhead: true` in the scene. Every shadow is one solid darker shape in the same direction, further away for things that fly. Scatter a few small things such as stones, leaves or lily pads towards the edges, and keep the path ahead of the hero clear.
 
