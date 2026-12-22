@@ -1,81 +1,87 @@
-// Almanac Series No. 07: Mountain Line. A little red mountain railcar crosses a high stone viaduct at first light. The view
-// travels with it: the train holds its place while arches, forest and snowy peaks go by, each at its own distance.
-import { TAU, C, PALETTES, ACCENT, SKIN, clamp, lerp, hash, noise, seedOf, F, S, poly, circle, oval, pill, pine, inside, land, sky, orb, bars, passing, bird, mist, sometimes } from './scene-kit.js?v=20261019-after-hours-detail';
+// Almanac Series No. 07: Mountain Line. A small steam train rounds a high stone viaduct at first light. The line is a true
+// curve in space, each carriage sits on it by its own two bogies, and the steam is left behind to drift, rise and thin out.
+import { TAU, clamp, lerp, frac, smooth, hash, noise, F, S, poly, circle, oval, inside, cut, slit, form, blown, lean, camera, plate, lay, settled, sky, cloud, grove, massif, mist } from './cutlight.js?v=20261019-after-hours-detail';
 
-export const title = 'MOUNTAIN LINE', no = 'No. 07', text = '#1d4d46', dark = '#0f2d2b', audio = 'train';
-const P = PALETTES.peachDawn, seed = seedOf(title), n1 = noise(seed), n2 = noise(seed + 1), n3 = noise(seed + 2), [RED, DEEP] = ACCENT.red;
-const STONE = '#d8ab8c', SHADE = '#b07f76', SNOW = '#f3ddd0', DUSK = '#8d7ba3', GLASS = P.near, V = 135, CAR = 306;
+export const title = 'MOUNTAIN LINE', no = 'No. 07', text = '#2f4a68', dark = '#1c2440', audio = 'train';
+const SKY = ['#5f7fa8', '#8398b4', '#b0abb8', '#dcb9ae', '#f3cba0', '#fbe3b4'], SUN = [.8, -.6];
+const PALE = ['#6d83ab', '#8a97b9', '#aeaec4', '#d3c3c6'], ROCK = ['#2f3a63', '#465281', '#68709a', '#9690ab', '#cba9a4', '#f0c9a2'], SNOW = ['#7f93bd', '#a9b3d0', '#d5cfda', '#f3dfd0', '#fff2dc'];
+const FIR = ['#14263a', '#1e3b48', '#2f5752', '#527657', '#8d9a62', '#cdb873'], STONE = ['#37385a', '#575474', '#7f7488', '#ab9590', '#d6b79a', '#f3d9ae'];
+const CAR = ['#3b1430', '#6b1c33', '#9d2b35', '#c9483a', '#e8794c'], IRON = ['#141a30', '#262c48', '#434a68', '#7a7f95', '#c3b5a8'];
+const R = 46, C0 = [9, -39], DEPTH = 100, LEN = R * 2.75;      // the curve: its radius and centre; how far down the valley floor lies
+// a point on the line, s metres along from the left; off is metres to the outside of the curve, y metres above the rails
+const line = (s, off = 0, y = 0) => { const a = s / R - 1.36; return [C0[0] + (R + off) * Math.sin(a), y, C0[1] - (R + off) * Math.cos(a)]; };
 
 export function make(W, H) {
-  const tall = clamp((1500 - W) / 400), big = 1 + .35 * tall, s = lerp(1.02, 1.14, tall), len = 3 * CAR * s;
-  return { W, H, tall, big, s, len, deck: H * lerp(.6, .6, tall), x0: (W - len) * lerp(.52, .5, tall), sun: { x: W * lerp(.3, .32, tall), y: H * lerp(.24, .27, tall) } };
+  const tall = clamp((1560 - W) / 360), f = lerp(1660, 1330, tall), cx = W * lerp(.47, .44, tall), cy = H * lerp(.44, .46, tall), P = camera([0, 8.5, 6], [0, 8.5, -60], f, cx, cy);
+  return { W, H, tall, f, cx, cy, P, on: (s, o, y) => P(...line(s, o, y)) };
 }
-// a peak standing on y: a lit face, a shaded face, and snow that ends in teeth
-function peak(c, x, y, h, w, i, ink, shade, snow) {
-  const top = y - h, lean = (hash(i, 5) - .5) * .2 * w, a = [x + lean, top];
-  F(c, ink, (q) => poly(q, [[x - w, y], [x - w * .55, y - h * .42], [x - w * .38, y - h * .5], a, [x + w * .34, y - h * .52], [x + w * .6, y - h * .36], [x + w, y]]));
-  F(c, shade, (q) => poly(q, [a, [x + w * .34, y - h * .52], [x + w * .6, y - h * .36], [x + w, y], [x + w * .12, y], [x + w * .2 + lean * .3, y - h * .4], [x + lean * .6 - w * .02, y - h * .62]]));
-  if (!snow) return;
-  const L = (u) => [lerp(a[0], x - w * .38, u), lerp(top, y - h * .5, u)], R = (u) => [lerp(a[0], x + w * .34, u), lerp(top, y - h * .52, u)], l = L(.8), r = R(.72);
-  F(c, snow, (q) => poly(q, [a, r, [r[0] - w * .07, r[1] - h * .07], [r[0] - w * .13, r[1] + h * .03], [lerp(l[0], r[0], .52), lerp(l[1], r[1], .5) - h * .08], [l[0] + w * .15, l[1] + h * .05], [l[0] + w * .08, l[1] - h * .05], l]));
+function land(c, G) {
+  const { W, H, cy, tall } = G, s = lerp(1, 1.12, tall), n1 = noise(41), n2 = noise(43), n3 = noise(47);
+  sky(c, W, H, H * .7, SKY, [W * .74, cy - 60 * s], { seed: 9, spread: lerp(1250, 1450, tall), n: 1600, flow: .16 });
+  const CL = ['#8c9dbb', '#b3b3c4', '#dcc5bf', '#f6dcbb', '#fff0cf']; cloud(c, W * .2, cy * .42, 520 * s, CL, SUN, 31, .22); cloud(c, W * .86, cy * .28, 420 * s, CL, SUN, 35, .22); cloud(c, W * .55, cy * .16, 300 * s, CL, SUN, 39, .2);
+  const crag = (x, w, h, k) => h * Math.pow(clamp(1 - Math.abs(x) / w), 1.12) * (1 + .09 * k(x / 34)) , far = (x) => cy + 60 - 120 * s - crag(x - W * .1, 420 * s, 190 * s, n1) - crag(x - W * .42, 360 * s, 120 * s, n2) - 20 * n3(x / 60), mid = (x) => cy + 110 - 40 * s - Math.max(crag(x - W * .93, 640 * s, 460 * s, n2), crag(x - W * .66, 380 * s, 250 * s, n1), crag(x - W * .27, 500 * s, 390 * s, n3), crag(x + W * .04, 420 * s, 300 * s, n1)) - 14 * n1(x / 40);
+  massif(c, W, far, cy + 170 * s, PALE, SUN, 51, { fold: 150, snow: ['#97a5c5', '#c0bfd0', '#ead4cb', '#fbe6cb'], line: 120 * s, n: 2600, size: 22 });
+  massif(c, W, mid, cy + 330 * s, ROCK, SUN, 57, { fold: 210, snow: SNOW, line: 190 * s, n: 9500, size: 32 });
+  // the valley: slopes of fir falling to a river far below
+  const v1 = (x) => cy + (150 + 150 * Math.sin(clamp(x / W) * Math.PI)) * s + 16 * n2(x / 120), v2 = (x) => cy + (225 + 230 * Math.sin(clamp(x / W) * Math.PI)) * s + 18 * n3(x / 100);
+  const M1 = ['#33476b', '#475f7b', '#647c86', '#8f9a8d', '#c6b591']; F(c, M1[1], (q) => { q.moveTo(-60, H + 60); for (let x = -60; x <= W + 60; x += 12) q.lineTo(x, v1(x)); q.lineTo(W + 60, H + 60); }); grove(c, W, v1, cy + 470 * s, [M1], 12 * s, SUN, 61, { conifer: true, dens: .9 });
+  F(c, FIR[1], (q) => { q.moveTo(-60, H + 60); for (let x = -60; x <= W + 60; x += 12) q.lineTo(x, v2(x)); q.lineTo(W + 60, H + 60); }); grove(c, W, v2, Math.max(H + 60, cy + 760 * s), [FIR, FIR, ['#1d3047', '#2c4a58', '#456a63', '#6f8a68', '#aeac72', '#dcc682']], 21 * s, SUN, 67, { conifer: true, dens: tall > .5 ? 1.5 : 1.1 });
 }
-function car(c, k, t, d) {
-  const L = CAR - 12, front = k === 2, back = k === 0, y = -112;
-  const body = (q) => { if (front) { q.moveTo(0, y); q.lineTo(L - 62, y); q.quadraticCurveTo(L - 22, y + 2, L - 6, y + 52); q.quadraticCurveTo(L + 2, y + 78, L - 4, -22); q.lineTo(0, -22); q.closePath(); } else if (back) { q.moveTo(L, y); q.lineTo(62, y); q.quadraticCurveTo(22, y + 2, 6, y + 52); q.quadraticCurveTo(-2, y + 78, 4, -22); q.lineTo(L, -22); q.closePath(); } else q.rect(0, y, L, 90); };
-  if (!front) F(c, P.ink, (q) => q.rect(L - 4, -98, 22, 72));
-  F(c, P.ink, (q) => { q.rect(24, -26, L - 48, 14); for (const x of [54, L - 54]) pill(q, x - 40, -24, 80, 13); });
-  for (const x of [54, L - 54]) for (const o of [-23, 23]) { F(c, P.ink, (q) => circle(q, x + o, -12, 12.5)); S(c, SHADE, 2.5, (q) => { const a = d / 12.5; circle(q, x + o, -12, 8); q.moveTo(x + o - 7 * Math.cos(a), -12 - 7 * Math.sin(a)); q.lineTo(x + o + 7 * Math.cos(a), -12 + 7 * Math.sin(a)); }); }
-  F(c, RED, body);
-  inside(c, body, () => {
-    F(c, C.cream, (q) => q.rect(-10, y + 14, L + 20, 40)); F(c, DEEP, (q) => { q.rect(-10, -36, L + 20, 20); q.rect(-10, -48, L + 20, 3); }); F(c, C.gold, (q) => q.rect(-10, -56, L + 20, 3.5));
-    // windows, with people looking out
-    const x0 = back ? 72 : 22, x1 = front ? L - 84 : L - 22, n = front || back ? 4 : 6, gap = (x1 - x0) / n;
-    for (let i = 0; i < n; i++) { const x = x0 + i * gap + 5, w = gap - 10; F(c, GLASS, (q) => q.roundRect(x, y + 18, w, 32, 5)); const m = hash(k * 9 + i, seed + 3);
-      inside(c, (q) => q.roundRect(x, y + 18, w, 32, 5), () => { if (m > .34) { const hx = x + w * (.4 + .2 * hash(k * 9 + i, 6)), bob = .8 * Math.sin(t * 2.1 + i * 2 + k); F(c, [C.orange, '#2a7a6c', C.rust, P.far][Math.floor(m * 40) % 4], (q) => oval(q, hx - 1, y + 54, 13, 14)); F(c, SKIN[Math.floor(m * 97) % 4], (q) => circle(q, hx, y + 34 + bob, 7)); F(c, m > .7 ? P.ink : C.rust, (q) => { q.moveTo(hx - 8, y + 34 + bob); q.arc(hx - .5, y + 33 + bob, 7.6, Math.PI, TAU - .4); q.closePath(); }); } F(c, P.mid, (q) => poly(q, [[x + w - 9, y + 16], [x + w - 3, y + 16], [x + w - 17, y + 52], [x + w - 23, y + 52]])); }); }
-    if (front) F(c, GLASS, (q) => { q.moveTo(L - 70, y + 16); q.lineTo(L - 50, y + 16); q.quadraticCurveTo(L - 28, y + 20, L - 14, y + 52); q.lineTo(L - 70, y + 52); q.closePath(); }); if (back) F(c, GLASS, (q) => { q.moveTo(60, y + 16); q.lineTo(50, y + 16); q.quadraticCurveTo(28, y + 20, 14, y + 52); q.lineTo(60, y + 52); q.closePath(); });
-    S(c, DEEP, 2.5, (q) => { const x = front ? L - 78 : back ? 66 : 16; q.rect(x, y + 13, 0, 80); });
-  });
-  F(c, P.near, (q) => { pill(q, back ? 48 : -2, y - 9, L - (front || back ? 50 : 0) + 4, 12); q.rect(L * .24, y - 18, 58, 11); q.rect(L * .62, y - 15, 34, 8); });
-  if (front) F(c, C.cream, (q) => oval(q, L - 7, -52, 5, 8)); if (back) F(c, C.orange, (q) => oval(q, 7, -52, 4, 6));
-  if (k === 1) S(c, P.ink, 3.5, (q) => { q.moveTo(L * .4, y - 14); q.lineTo(L * .5, y - 40); q.lineTo(L * .4, y - 66); q.moveTo(L * .33, y - 67); q.lineTo(L * .47, y - 67); });
+// ---- the viaduct: every arch is cut from the side of the curve that faces us, with its own thickness
+const SPAN = 8.2, PIER = 1.9;
+function viaduct(c, G, k) {
+  const { on } = G, tone = (r, v) => r[clamp(Math.floor(v * r.length), 0, r.length - 1)], N = Math.ceil(LEN / SPAN), order = Array.from({ length: N }, (_, i) => i).sort((a, b) => on((b + .5) * SPAN, 0, 0)[2] - on((a + .5) * SPAN, 0, 0)[2]);
+  for (const i of order) { const s0 = i * SPAN, mid = (s0 + SPAN / 2) / R - 1.36, lit = clamp(.42 - .4 * Math.sin(mid) * -1 * SUN[0] * -1 + .06 * hash(i, 3), .12, .8), rad = (SPAN - PIER) / 2, spring = -2.1 - rad;
+    // the far wall of the arch, seen through it, then the soffit and pier side, then the near wall
+    const outline = (o) => { const p = []; for (let j = 0; j <= 16; j++) { const a = Math.PI * j / 16; p.push(on(s0 + SPAN / 2 - rad * Math.cos(a), o, spring + rad * Math.sin(a))); } return p; }, near = outline(-2.1), back = outline(2.1), foot = (s, o, w = 0) => on(s + w, o, -DEPTH);
+    F(c, tone(STONE, .1), (q) => { for (let j = 0; j < 16; j++) poly(q, [near[j], near[j + 1], back[j + 1], back[j]]); });
+    for (const [e, sgn, v] of [[s0 + PIER / 2, -1, mid > 0 ? .34 : .12], [s0 + SPAN - PIER / 2, 1, .14]]) { F(c, tone(STONE, v), (q) => poly(q, [on(e, -2.1, spring), on(e, 2.1, spring), foot(e, 2.1, -.35 * -sgn), foot(e, -2.1, -.35 * -sgn)])); F(c, tone(STONE, v + .15), (q) => { for (let j = 0; j < 16; j++) { const y = spring - j * 2.6 - hash(j, i); slit(q, ...on(e, -1.6 + 1.5 * hash(j, i + 9), y).slice(0, 2), ...on(e, 1.4, y).slice(0, 2), 1.4 * k); } }); }
+    const wall = [on(s0, -2.1, -.3), on(s0 + SPAN + .06, -2.1, -.3), on(s0 + SPAN + .06, -2.1, -DEPTH), foot(s0 + SPAN - PIER / 2, -2.1, .35 * -1), ...near.slice().reverse(), foot(s0 + PIER / 2, -2.1, .35), on(s0, -2.1, -DEPTH)]; F(c, tone(STONE, lit), (q) => poly(q, wall));
+    // courses of stone, each block its own tone
+    inside(c, (q) => poly(q, wall), () => { const bins = STONE.map(() => []); for (let j = 0; j < 100; j++) for (let b = 0; b < 9; b++) { const y0 = -.4 - j * .98, a = s0 + (b + (j % 2) * .5 - .5) * SPAN / 8, h = hash(b * 50 + j, i + 20); if (y0 < spring - .5 && a > s0 + PIER / 2 + .5 && a + 1 < s0 + SPAN - PIER / 2 - .3) continue; if (on(a, -2.1, y0)[1] > G.H + 20) break; const v = lit + (h - .5) * .36; bins[clamp(Math.floor(v * STONE.length), 0, 5)].push([on(a + .07, -2.1, y0), on(a + SPAN / 8 - .05, -2.1, y0), on(a + SPAN / 8 - .05, -2.1, y0 - .86), on(a + .07, -2.1, y0 - .86)]); } bins.forEach((l, z) => F(c, STONE[z], (q) => l.forEach((b) => poly(q, b)))); F(c, tone(STONE, lit - .2), (q) => { for (let j = 0; j < 50; j++) { const y = -.8 - 34 * hash(j, i + 31), a = s0 + SPAN * hash(j, i + 32); slit(q, ...on(a, -2.1, y).slice(0, 2), ...on(a + .7, -2.1, y - .05).slice(0, 2), 1.1 * k); } }); });
+    // the ring of the arch
+    for (let j = 0; j < 15; j++) { const a = Math.PI * j / 15, b = Math.PI * (j + .86) / 15, q0 = (g, w) => on(s0 + SPAN / 2 - (rad + w) * Math.cos(g), -2.12, spring + (rad + w) * Math.sin(g)); F(c, tone(STONE, lit + .16 + .22 * (hash(j, i) - .5)), (q) => poly(q, [q0(a, 0), q0(b, 0), q0(b, .75), q0(a, .75)])); } }
 }
-
-export function paint(c, p, t, G) {
-  const { W, H, big, s, deck, x0, sun } = G, d = V * t, tie = deck - 180 * s;
-  sky(c, P, W, H, H * .7, sun.x, sun.y); orb(c, P, sun.x, sun.y, 92);
-  bars(c, W, t, [[.66, H * .1, 430, 26, C.cream, -7], [.73, H * .135, 250, 19, C.cream, -7], [.1, H * .3, 340, 22, P.cloud[0], -11]]);
-  sometimes(t, 38, 24, .9, seed + 4, (u, r) => { const x = W + 80 - u * (W + 200), y = H * (.12 + .12 * r()) + 20 * Math.sin(u * 7); bird(c, P.ink, x, y, 1.5, t * .55); bird(c, P.ink, x + 74, y + 26, 1.2, t * .6 + 1); });
-  // three depths of mountain
-  const base = H * .66, h0 = H * lerp(.36, .3, G.tall);
-  passing(d * .018, W, 330 * big, 420 * big, (x, i) => peak(c, x, base, h0 * (.72 + .38 * hash(i, 1)), 300 * big * (.8 + .3 * hash(i, 2)), i, P.far, DUSK, SNOW), .3);
-  mist(c, W, H * .575, -t, [P.cloud[0], C.cream], big, 1);
-  passing(d * .05, W, 460 * big, 560 * big, (x, i) => { const h = h0 * (.5 + .34 * hash(i, 11)), w = 400 * big * (.75 + .35 * hash(i, 12)); peak(c, x, H * .74, h, w, i + 50, P.mid, P.floors[2], null); if (i % 3 === 0) { const fx = x - w * .3, fy = H * .74 - h * .4; F(c, C.cream, (q) => { limbFall(q, fx, fy, H * .2, t); }); } }, .3);
-  // forest on the near slopes, with a chalet now and then
-  const wood = (x) => H * .735 + 34 * big * n1((x + d * .16) / 260) - 16 * big;
-  F(c, P.floors[2], (q) => { land(q, W, H, wood); passing(d * .16, W, 44 * big, 60, (x, i) => pine(q, x, wood(x) + 10, (62 + 58 * hash(i, 21)) * big, (40 + 16 * hash(i, 22)) * big)); });
-  passing(d * .16, W, 1150, 160, (x, i) => { const y = wood(x) + 44 * big; c.save(); c.translate(x, y); c.scale(big, big); F(c, C.cream, (q) => q.rect(-34, -30, 68, 32)); F(c, C.rust, (q) => { q.rect(-34, -48, 68, 20); poly(q, [[-50, -42], [0, -78], [50, -42]]); q.rect(16, -84, 9, 24); }); F(c, C.gold, (q) => { q.rect(-24, -20, 11, 12); q.rect(-4, -20, 11, 12); q.rect(-6, -44, 12, 11); }); F(c, P.ink, (q) => q.rect(16, -20, 11, 22)); c.restore(); }, .3);
-  mist(c, W, H * .83, -t * 2, [P.cloud[0], C.cream], big, 7);
-  const mast = 520 * s;
-  // the viaduct: arch after arch, each with a shaded inside, coursed stone and a parapet
-  const g = 236 * s, pw = 52 * s, spring = deck + 128 * s, R = (g - pw) / 2;
-  const arches = (q, dx) => passing(d, W, g, g * 1.5, (x) => { const a = x + dx; q.moveTo(a, deck + 8); q.lineTo(a + g + 1, deck + 8); q.lineTo(a + g + 1, H + 90); q.lineTo(a + g - pw / 2 + 5 * s, H + 90); q.lineTo(a + g - pw / 2, spring); q.arc(a + g / 2, spring, R, 0, Math.PI, true); q.lineTo(a + pw / 2 - 5 * s, H + 90); q.lineTo(a, H + 90); q.closePath(); }, 0);
-  F(c, SHADE, (q) => arches(q, 17 * s)); F(c, STONE, (q) => arches(q, 0));
-  F(c, SHADE, (q) => passing(d, W, g, g * 1.5, (x, i) => { for (let j = 0; j < 9; j++) { const y = spring + (14 + j * 46) * s; if (y < H) q.rect(x + (j % 2 ? -18 : 2) * s, y, 17 * s, 5 * s); } for (let j = 0; j < 3; j++) q.rect(x - 22 * s + j * 17 * s, deck + (38 + (j % 2) * 24) * s, 14 * s, 5 * s); }, 0));
-  S(c, SHADE, 5 * s, (q) => passing(d, W, g, g * 1.5, (x) => { q.moveTo(x + g / 2 + R + 11 * s, spring); q.arc(x + g / 2, spring, R + 11 * s, 0, Math.PI, true); }, 0));
-  F(c, SHADE, (q) => q.rect(-90, deck + 8, W + 180, 14 * s)); F(c, STONE, (q) => q.rect(-90, deck - 2, W + 180, 14 * s));
-  F(c, SHADE, (q) => passing(d, W, g / 3, 60, (x) => q.rect(x, deck + 17 * s, 13 * s, 12 * s), 0));
-  F(c, P.ink, (q) => { q.rect(-90, deck - 7, W + 180, 5); });
-  // the overhead line, behind the train
-  S(c, P.ink, 2.5, (q) => passing(d, W, mast, mast * 1.5, (x) => { q.moveTo(x, tie - 22 * s); q.quadraticCurveTo(x + mast / 2, tie + 16 * s, x + mast, tie - 22 * s); q.moveTo(x, tie + 2); q.lineTo(x + mast, tie + 2); for (const u of [.25, .5, .75]) { q.moveTo(x + mast * u, tie - 22 * s + 76 * s * u * (1 - u)); q.lineTo(x + mast * u, tie + 2); } }, 0));
-  F(c, P.near, (q) => passing(d, W, mast, mast * 1.5, (x) => { q.rect(x - 4.5 * s, tie - 40 * s, 9 * s, deck - tie + 40 * s); q.rect(x - 4 * s, tie - 24 * s, 34 * s, 4 * s); q.rect(x - 4 * s, tie, 34 * s, 4 * s); }, 0));
-  // the train
-  for (let k = 0; k < 3; k++) { c.save(); c.translate(x0 + k * CAR * s, deck - 7 + .7 * Math.sin(t * 5.3 + k * 2)); c.scale(s, s); car(c, k, t, d / s); c.restore(); }
-  F(c, STONE, (q) => q.rect(-90, deck - 5, W + 180, 13 * s)); F(c, SHADE, (q) => passing(d, W, 74 * s, 60, (x) => q.rect(x, deck - 5, 4 * s, 13 * s), 0));
-  // the treetops far below, and the mist they stand in
-  mist(c, W, H * .905, -t * 5, [P.cloud[0], C.cream], big, 13);
-  const low = (x) => H * .965 + 18 * big * n3((x + d * 1.25) / 210);
-  F(c, P.ink, (q) => { land(q, W, H, low); passing(d * 1.25, W, 66 * big, 120, (x, i) => pine(q, x, low(x) + 16, (84 + 92 * hash(i, 31)) * big, (56 + 26 * hash(i, 32)) * big)); });
+function parapet(c, G, k) { const { on } = G, n = 120; for (let i = n - 1; i >= 0; i--) { const j = i < n / 2 ? i : n - 1 - (i - n / 2), a = j / n * LEN, b = (j + 1.03) / n * LEN, v = .62 + .26 * (hash(j, 5) - .5); F(c, STONE[clamp(Math.floor(v * 6), 0, 5)], (q) => poly(q, [on(a, -2.2, -.45), on(b, -2.2, -.45), on(b, -2.2, .42), on(a, -2.2, .42)])); F(c, STONE[5], (q) => poly(q, [on(a, -2.3, .42), on(b, -2.3, .42), on(b, -1.9, .52), on(a, -1.9, .52)])); F(c, STONE[1], (q) => poly(q, [on(a, -2.3, -.62), on(b, -2.3, -.62), on(b, -2.2, -.42), on(a, -2.2, -.42)])); } }
+function deck(c, G) { const { on } = G, strip = (o0, o1, y, ink) => F(c, ink, (q) => { const p = []; for (let i = 0; i <= 70; i++) p.push(on(i / 70 * LEN, o0, y)); for (let i = 70; i >= 0; i--) p.push(on(i / 70 * LEN, o1, y)); poly(q, p); }); strip(-2, 2.2, -.1, STONE[2]); F(c, STONE[0], (q) => { for (let s = 0; s < LEN; s += .75) poly(q, [on(s, -1.3, -.05), on(s + .3, -1.3, -.05), on(s + .3, 1.3, -.05), on(s, 1.3, -.05)]); }); strip(-.78, -.68, .1, IRON[3]); strip(.68, .78, .1, IRON[3]); strip(2, 2.3, .42, STONE[4]); }
+// ---- a vehicle: its two ends sit on the curve, so between them it is a straight box. box() gives its near side in metres
+function vehicle(G, s, len) { const { P } = G, a = line(s + len * .16), b = line(s + len * .84), d = [(b[0] - a[0]) / (len * .68), (b[2] - a[2]) / (len * .68)], n = [-d[1], d[0]], o = [a[0] - d[0] * len * .16, a[2] - d[1] * len * .16], cant = .045; return { lit: clamp(.5 + .5 * (-n[0] * SUN[0] * -1)), at: (x, y, z) => P(o[0] + d[0] * x + n[0] * (z + y * cant), y, o[1] + d[1] * x + n[1] * (z + y * cant)), d, n }; }
+const wheels = (c, v, xs, r, roll, k) => { for (const x of xs) { const e = v.at(x, r + .1, 1.05), u = v.at(x, 2 * r + .1, 1.05), rr = Math.abs(e[1] - u[1]), fw = Math.abs(v.at(x + r, r, 1.05)[0] - e[0]); F(c, IRON[0], (q) => oval(q, e[0], e[1], fw, rr)); S(c, IRON[3], Math.max(.8, rr * .12), (q) => { oval(q, e[0], e[1], fw * .8, rr * .8); for (let i = 0; i < 4; i++) { const a = roll / r + i * TAU / 8; q.moveTo(e[0] - Math.cos(a) * fw * .75, e[1] - Math.sin(a) * rr * .75); q.lineTo(e[0] + Math.cos(a) * fw * .75, e[1] + Math.sin(a) * rr * .75); } }); } };
+function carriage(c, G, s, i, roll) {
+  const L = 13.4, v = vehicle(G, s, L), A = v.at, k = G.f / A(L / 2, 1, 1.3)[2], box = (x0, y0, x1, y1, z = 1.35) => [A(x0, y0, z), A(x1, y0, z), A(x1, y1, z), A(x0, y1, z)], lit = v.n[0] * SUN[0] + v.n[1] * .55 > .2 ? 1 : 0;
+  for (const e of [0, L]) F(c, CAR[e ? 2 : 1], (q) => poly(q, [A(e, .7, 1.35), A(e, .7, -1.35), A(e, 3.3, -1.35), A(e, 3.75, 0), A(e, 3.3, 1.35)]));
+  F(c, IRON[0], (q) => poly(q, box(.6, .35, L - .6, .75, 1.1))); wheels(c, v, [1.5, 3.1, L - 3.1, L - 1.5], .42, roll, k);
+  F(c, CAR[2 + lit], (q) => poly(q, box(0, .7, L, 3.3))); F(c, CAR[1], (q) => { poly(q, box(0, .7, L, .95)); poly(q, box(0, 1.72, L, 1.79)); for (let x = .4; x < L; x += .55) poly(q, box(x, .95, x + .04, 1.7)); }); F(c, '#f3d9ae', (q) => poly(q, box(0, 1.82, L, 1.9))); F(c, CAR[4], (q) => { for (let j = 0; j < 9; j++) { const x = L * hash(j, i), a = A(x, 1.1 + .5 * hash(j, i + 3), 1.36), b = A(x + 1.6, 1.12 + .5 * hash(j, i + 3), 1.36); slit(q, a[0], a[1], b[0], b[1], .06 * k); } });
+  for (let j = 0; j < 7; j++) { const x = .75 + j * 1.75; F(c, IRON[1], (q) => poly(q, box(x - .08, 1.98, x + 1.32, 3.02))); F(c, '#f6c877', (q) => poly(q, box(x, 2.05, x + 1.24, 2.95))); const m = hash(j, i * 7 + 1); if (m > .3) F(c, ['#3a3358', '#6a3350', '#2f5058', '#7c4a3c'][Math.floor(m * 40) % 4], (q) => { const p = A(x + .4 + .4 * m, 2.42, 1.3); oval(q, p[0], p[1], .19 * k, .21 * k); oval(q, p[0], p[1] + .42 * k, .3 * k, .3 * k); }); F(c, CAR[2 + lit], (q) => poly(q, box(x - .1, 1.92, x + 1.34, 2.04))); F(c, '#fff0cf', (q) => { const a = A(x + .16, 2.86, 1.37), b = A(x + .5, 2.3, 1.37); slit(q, a[0], a[1], b[0], b[1], .035 * k); }); }
+  F(c, IRON[1], (q) => poly(q, [A(-.15, 3.3, 1.5), A(L + .15, 3.3, 1.5), A(L + .15, 3.62, .9), A(-.15, 3.62, .9)])); F(c, IRON[3], (q) => poly(q, [A(-.15, 3.62, .9), A(L + .15, 3.62, .9), A(L + .15, 3.8, 0), A(-.15, 3.8, 0)])); F(c, IRON[2], (q) => poly(q, [A(-.15, 3.8, 0), A(L + .15, 3.8, 0), A(L + .15, 3.5, -1.2), A(-.15, 3.5, -1.2)])); F(c, IRON[4], (q) => { for (let j = 0; j < 4; j++) poly(q, box(1.8 + j * 3, 3.75, 2.4 + j * 3, 3.98, .1)); });
 }
-// a thin fall of water that breaks into steps
-function limbFall(q, x, y, h, t) { for (let j = 0; j < 7; j++) { const u = j / 7, w = 9 + 9 * u; pill(q, x - w / 2 + 3 * Math.sin(j * 2 + t * .9), y + h * u, w, h / 7 + 8); } }
-export const audit = { P, extras: [STONE, SHADE, SNOW, DUSK], hero: ({ x0, len, deck, s }) => [x0, deck - 185 * s, len, 185 * s] };
+function engine(c, G, s, roll) {
+  const L = 10.2, v = vehicle(G, s, L), A = v.at, k = G.f / A(L / 2, 1, 1.2)[2], box = (x0, y0, x1, y1, z = 1.2) => [A(x0, y0, z), A(x1, y0, z), A(x1, y1, z), A(x0, y1, z)];
+  // tender, frames, wheels and rods; the rods go round with the wheels
+  F(c, IRON[1], (q) => { poly(q, box(0, .75, 3.2, 2.5, 1.3)); poly(q, [A(0, .75, 1.3), A(0, .75, -1.3), A(0, 2.5, -1.3), A(0, 2.5, 1.3)]); }); F(c, IRON[0], (q) => { form(q, [A(.1, 2.5, .8), A(.8, 3.0, .6), A(1.8, 3.1, .5), A(3, 2.5, .8)]); poly(q, box(.3, .4, L - .3, 1.05, 1)); }); F(c, IRON[3], (q) => poly(q, box(.1, 2.32, 3.1, 2.42, 1.31))); F(c, CAR[3], (q) => poly(q, box(.1, .75, 3.1, .92, 1.32)));
+  wheels(c, v, [.8, 2.3, L - .9], .42, roll, k); wheels(c, v, [4.5, 6, 7.5], .68, roll, k); const a = roll / .68, rod = [.28 * Math.cos(a), .28 * Math.sin(a)]; S(c, IRON[4], Math.max(1, .1 * k), (q) => { const p = A(4.5 + rod[0], .78 - rod[1], 1.12), e = A(7.5 + rod[0], .78 - rod[1], 1.12), m = A(6 + rod[0], .78 - rod[1], 1.14), pis = A(8.9 + rod[0], .85, 1.14); q.moveTo(p[0], p[1]); q.lineTo(e[0], e[1]); q.moveTo(m[0], m[1]); q.lineTo(pis[0], pis[1]); });
+  // boiler: a cylinder, cut round and lit from above and ahead
+  const tube = (x0, x1, y, r, ink) => { ink.forEach((col, i) => { const h0 = -1 + 2 * i / ink.length, h1 = -1 + 2 * (i + 1.02) / ink.length; F(c, col, (q) => poly(q, [A(x0, y + r * h0, r * Math.sqrt(Math.max(0, 1 - h0 * h0)) + .1), A(x1, y + r * h0, r * Math.sqrt(Math.max(0, 1 - h0 * h0)) + .1), A(x1, y + r * h1, r * Math.sqrt(Math.max(0, 1 - h1 * h1)) + .1), A(x0, y + r * h1, r * Math.sqrt(Math.max(0, 1 - h1 * h1)) + .1)])); }); }; tube(4.6, 9.4, 2, .82, [IRON[0], IRON[1], IRON[1], IRON[2], IRON[3], IRON[2]]); F(c, IRON[4], (q) => { for (const x of [5.4, 6.7, 8]) poly(q, box(x, 1.45, x + .07, 2.6, .92)); });
+  F(c, CAR[2], (q) => { poly(q, box(3.2, 1.1, 4.8, 3.2, 1.3)); poly(q, box(8.7, .55, 9.7, 1.15, 1.2)); }); F(c, '#f6b85f', (q) => poly(q, box(3.5, 2.15, 4.5, 2.95, 1.32))); F(c, IRON[1], (q) => { poly(q, [A(3, 3.2, 1.45), A(5, 3.2, 1.45), A(5, 3.5, 0), A(3, 3.5, 0)]); oval(q, ...A(9.42, 2, .1).slice(0, 2), .5 * k, .82 * k); });
+  F(c, IRON[0], (q) => { poly(q, [A(8.5, 2.75, .25), A(8.95, 2.75, .25), A(9.05, 3.75, .25), A(8.4, 3.75, .25)]); poly(q, box(6.6, 2.75, 7.2, 3.2, .3)); }); F(c, '#dba55c', (q) => { poly(q, box(8.36, 3.7, 9.1, 3.86, .27)); oval(q, ...A(6.9, 3.2, .3).slice(0, 2), .3 * k, .16 * k); const l = A(9.75, 2.75, .2); circle(q, l[0], l[1], .17 * k); }); F(c, CAR[3], (q) => poly(q, box(9.7, .55, 9.9, .95, 1.3)));
+  return A(8.72, 3.9, 0);
+}
+const SPEED = 5.2, GAPS = [11.2, 13.9, 13.9, 13.9, 13.9], TRAIN = 13.9 * 4 + 11.2, LOOP = LEN + TRAIN + 46;
+const head = (t) => frac(.2 + t * SPEED / LOOP) * LOOP;           // metres along the line of the front of the engine
+export const paint = settled((c, p, t, G) => {
+  const { W, H, on, P, f, cy, tall } = G, k = f / 70, s1 = head(t);
+  lay(c, plate(c, G, 'land', (q) => land(q, G)));
+  // two falls down the far wall: each parcel of water speeds up as it drops, so the cuts stretch and part
+  for (const [fx, fy, h, w] of [[.392, 40, 330, 13], [.72, 80, 250, 9]]) { const x = W * fx, y = cy + fy * .6; F(c, '#dfe3ea', (q) => { for (let i = 0; i < 46; i++) { const T = 2.2, a = frac(t / T + hash(i, 3)) * T, u = (a / T) ** 2, v = 2 * a / T; cut(q, x + (hash(i, 4) - .5) * w * (1 + u) + 4 * u * (lean(x, t, 3) - .6), y + u * h, Math.PI / 2, 12 + 34 * v, 1.7); } }); }
+  // mist lying in the valley, combed by the wind
+  mist(c, W, t, cy + 335 * lerp(1, 1.1, tall), 90, ['#7d92a8', '#b3b8bb', '#dccdbf'], 20, { n: 6 });
+  lay(c, plate(c, G, 'viaduct', (q) => { viaduct(q, G, k / 20); deck(q, G); }));
+  // the train, farthest vehicle first
+  const cars = []; let s = s1 - 10.2; cars.push([s, -1]); for (let i = 0; i < 4; i++) { s -= 13.9; cars.push([s, i]); } const seen = cars.filter(([q]) => q > -16 && q < LEN + 2).map((q) => [...q, P(...line(q[0] + 6))[2]]).sort((a, b) => b[2] - a[2]);
+  c.save(); c.beginPath(); c.rect(-60, -60, W + 120, H + 120); c.clip(); for (const [q, i] of seen) i < 0 ? engine(c, G, q, s1) : carriage(c, G, q, i, s1); c.restore();
+  // steam: one puff for each beat of the exhaust, left where it was made, then carried by the air, rising while it is hot
+  const beat = 1.07, n0 = Math.floor(s1 / beat), puffs = []; for (let i = 0; i < 74; i++) { const sm = (n0 - i) * beat, age = (s1 - sm) / SPEED; if (sm < 0 || sm > LEN + 4) continue; const o = line(Math.min(sm - 1.5, LEN + 4), 0, 3.9), id = n0 - i, e = P(o[0], o[1], o[2]), m = f / e[2], up = 3.2 * (1 - Math.exp(-age * .8)) + .28 * age, dx = 1.5 * (blown(e[0], t) - blown(e[0], t - age)) * .9, r = (.45 + 1.25 * (1 - Math.exp(-age * .55)) + .06 * age) * smooth((15.5 - age) / 9) * m; if (r > 5) puffs.push({ x: e[0] + dx * m + Math.sin(age * 1.4 + id) * .3 * m * Math.min(1, age), y: e[1] - (up + .4 * Math.sin(age * 1.1 + id * 2) * Math.min(1, age * .5)) * m, r, id, age }); } puffs.reverse();
+  const ST = ['#8f97b3', '#bfbbc6', '#e6d3c8', '#fdebcd']; F(c, ST[0], (q) => { for (const u of puffs) circle(q, u.x, u.y, u.r); }); F(c, ST[1], (q) => { for (const u of puffs) circle(q, u.x + u.r * .12, u.y - u.r * .14, u.r * .84); }); for (const [ink, a0, d, l] of [[ST[2], -.9, .56, .95], [ST[3], -.75, .74, .7]]) F(c, ink, (q) => { for (const u of puffs) for (let j = -1; j < 2; j++) { const a = a0 + j * .5 + .3 * Math.sin(u.id), D = u.r * d * (1 - .2 * Math.abs(j)); cut(q, u.x + Math.cos(a) * D, u.y + Math.sin(a) * D, a + Math.PI / 2, u.r * l, u.r * .13, -u.r * .12); } });
+  lay(c, plate(c, G, 'wall', (q) => parapet(q, G, 1)));
+  mist(c, W, t, H * .97, 130, ['#8094aa', '#b9babb', '#ead5bf'], 40, { n: 6, size: 1.5, speed: 16 });
+});

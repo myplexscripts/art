@@ -6,7 +6,7 @@ Scenes includes the 32 original living posters published at [WAVZ](https://wavz.
 
 The existing original **Lantern Cove** page is preserved at [`lantern-cove/index.html`](lantern-cove/index.html).
 
-[`STYLE.md`](STYLE.md) is the style guide for making new scenes with an AI, from a text prompt or a reference image. It includes the palettes, a working scene kit and an automatic check.
+[`STYLE.md`](STYLE.md) is the style guide for making new scenes with an AI, from a text prompt or a reference image. It describes **Cutlight**, the carved-print style of the Almanac scenes, and contains the whole drawing engine and a working example. [`docs/style-flat.md`](docs/style-flat.md) is the earlier guide, for the flat poster style of the original scenes.
 
 ## Run
 
@@ -99,15 +99,15 @@ The **Dreamscapes** series contains six original illustrated places. Flat archit
 
 Their palettes stay within each scene's inks. Standard Canvas 2D paths and time-based motion allow the same artwork to recompose for mobile Safari, portrait and landscape screens. [View the Dreamscapes](docs/dreamscapes-preview.png) or [watch their motion](docs/dreamscapes-motion.mp4); these exported previews contain no grain.
 
-The **Almanac** series is original: the four seasons, a city, a skylight and a mountain railway. The scenes follow [`STYLE.md`](STYLE.md) and draw with its helpers, kept as a module in `live/scene-kit.js`. Each borrows the sound of an existing scene.
+The **Almanac** series is original: the four seasons, a city, a skylight and a mountain railway. It has its own style, [Cutlight](STYLE.md): every form is built from tapered cut marks shaded by one light, in true perspective, with wind, water, falling leaves and people moving by physical rules. The engine is `live/cutlight.js`; section 9 of `STYLE.md` holds a copy of it, so change both together. Each scene borrows the sound of an existing one.
 
-- **First Blossom** (`?scene=firstblossom`): spring. A cherry tree in flower, a child on its swing, ducklings on the stream.
-- **Sunflower Hour** (`?scene=sunflowerhour`): summer. A wind pump turns against a huge low sun over rows of sunflowers.
-- **Covered Bridge** (`?scene=coveredbridge`): autumn. A red bridge among maples, falling leaves, geese, a walker and a dog.
-- **Skating Pond** (`?scene=skatingpond`): winter. Skaters circle a frozen pond while a band plays in a lit bandstand.
-- **Upstairs** (`?scene=upstairs`): a night in the city, seen through the windows of one apartment house.
-- **Skylight** (`?scene=skylight`): an attic room under a roof window, with the moon, the rooftops and next door's cat outside.
-- **Mountain Line** (`?scene=mountainline`): a red railcar crosses a stone viaduct through the mountains at first light.
+- **First Blossom** (`?scene=firstblossom`): spring. A child swings from an old cherry over a stream; ducks go by and petals drift down.
+- **Sunflower Hour** (`?scene=sunflowerhour`): summer. A lane between sunflowers, a wind pump turned by the gusts, swallows, bees and distant thunderheads.
+- **Covered Bridge** (`?scene=coveredbridge`): autumn. A red lattice bridge among maples, seen from the river, with geese overhead and a walker crossing inside.
+- **Skating Pond** (`?scene=skatingpond`): winter. Skaters lean into their turns round a lit bandstand while the band plays.
+- **Upstairs** (`?scene=upstairs`): city night. A corner building with people at home behind its windows, a café below, and traffic on a wet street.
+- **Skylight** (`?scene=skylight`): an attic whose light comes and goes as clouds cross the moon, with a sleeper and a cat at the glass.
+- **Mountain Line** (`?scene=mountainline`): a steam train rounds a curved stone viaduct between snowy peaks at first light.
 
 [View the Almanac](docs/almanac-preview.png); the preview contains no grain.
 

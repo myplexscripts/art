@@ -1,100 +1,75 @@
-// Almanac Series No. 01: First Blossom. Spring: a cherry tree in full flower on a stream bank, a child on the swing that
-// hangs from it, a bicycle against the trunk. A duck leads her ducklings along the stream and petals come down all day.
-import { TAU, C, PALETTES, SKIN, clamp, lerp, frac, hash, noise, seedOf, osc, F, S, poly, circle, oval, pill, blob, limb, land, layer, sky, orb, bars, passing, bird, grass, sometimes } from './scene-kit.js?v=20261019-after-hours-detail';
+// Almanac Series No. 01: First Blossom. Spring: an old cherry leans over a stream, with a child on the swing that hangs from
+// it. The swing is a true pendulum tied to a bough that itself gives in the wind; petals fall as thin plates and float off.
+import { TAU, clamp, lerp, frac, smooth, rng, hash, noise, F, S, poly, circle, oval, cut, slit, limb, form, sorted, print, wind, simulate, flutter, camera, plate, lay, settled, sky, cloud, grow, leafage, rock, tree, water, blades, grove, ground } from './cutlight.js?v=20261019-after-hours-detail';
 
-export const title = 'FIRST BLOSSOM', no = 'No. 01', text = '#1d5a3c', dark = '#143024', audio = 'lavender';
-const P = PALETTES.clearDay, seed = seedOf(title), n1 = noise(seed), n2 = noise(seed + 1), n3 = noise(seed + 2);
-const ROSE = '#cf7389', PINK = '#e9a0ac', PALE = '#f6cfcb', BARK = '#5a3a34';
-// the crown: heaps of blossom, [x, y, radius], from the shaded back to the lit top
-const BACK = [[-235, -330, 74], [-150, -300, 76], [-40, -300, 84], [80, -300, 80], [180, -322, 76], [245, -350, 60], [-190, -400, 84], [190, -410, 80]];
-const BODY = [[-215, -362, 66], [-130, -352, 78], [-20, -350, 86], [100, -352, 80], [195, -372, 62], [-150, -432, 82], [-50, -462, 88], [60, -466, 86], [150, -436, 74]];
-const TOP = [[-225, -386, 40], [-160, -462, 54], [-60, -502, 58], [40, -506, 52], [-110, -424, 42], [-20, -468, 46], [128, -470, 42], [92, -492, 36], [-250, -356, 28], [186, -420, 28]];
+export const title = 'FIRST BLOSSOM', no = 'No. 01', text = '#8a3f63', dark = '#1d2a3c', audio = 'lavender';
+const SKY = ['#74a9b8', '#92bfc4', '#b4d3cb', '#d6e1cd', '#f1e6d0', '#fdf0dc'], SUN = [-.72, -.69], EYE = 2.3;
+const BLOOM = ['#6d3558', '#a94f77', '#d67d98', '#edaab5', '#f8d0cd', '#fff0e6'], TURF = ['#1b3f45', '#2b5e50', '#4a8052', '#77a15a', '#abc168', '#dedd8c'], BARK = ['#2a2034', '#4c3844', '#a08a80'];
+const HILL = [['#6b98a3', '#86aeac', '#a5c3b3', '#c8d6bb', '#e6e6c6'], ['#8f8fa4', '#b3a2b0', '#d3b5b9', '#ecccc4', '#fae4d2']];
 
 export function make(W, H) {
-  const tall = clamp((1500 - W) / 400), big = 1 + .35 * tall, HY = H * lerp(.55, .57, tall), s = lerp(1.06, 1.74, tall) * Math.min(1, H / 1000);
-  const hill = (x) => HY - 26 - 64 * big * Math.abs(n1(x / 330)), field = (x) => HY + 30 * big - 52 * big * n2(x / 420 + 3);
-  const bank = (x) => H * .735 - 40 * big * Math.exp(-(((x - W * .64) / (W * .3)) ** 2)) + 8 * n3(x / 130);
-  const far = (x) => H * .795 + 10 * n1(x / 150 + 9), near = (x) => H * .93 + 12 * n2(x / 170 + 5) - 46 * big * Math.pow(clamp(1 - x / (W * .3)), 1.5) - 30 * big * Math.pow(clamp((x - W * .78) / (W * .22)), 1.4);
-  const T = { x: W * lerp(.64, .56, tall), s }; T.y = bank(T.x) + 14; T.s = Math.min(s, T.y * .93 / 560);
-  return { W, H, HY, tall, big, hill, field, bank, far, near, T, sun: { x: W * lerp(.25, .24, tall), y: HY * .36 } };
+  const tall = clamp((1560 - W) / 360), f = lerp(1500, 1360, tall), cx = W * .5, cy = H * lerp(.5, .53, tall), P = camera([0, EYE, 0], [0, EYE, -10], f, cx, cy);
+  const g = grow(17, { crown: [-.1, -.63, .56, .36], stem: .2, buds: 560, trunk: .075, bend: .12 }), Z = lerp(10.6, 12.6, tall), X = lerp(2.7, 2.35, tall), base = P(X, .5, -Z), m = f / Z, k = m * lerp(7, 8.4, tall) / 400;
+  // the swing hangs from the strongest limb that reaches out to the left at about the right height
+  let hook = null, best = 1e9; for (const l of g.limbs) for (const q of l.pts) { const d = Math.hypot(q[0] + 162, (q[1] + 178) * 1.3) - Math.min(6, l.w0) * 5; if (d < best) { best = d; hook = q; } }
+  const T = { ...g, x: base[0], y: base[1], k, ramp: BLOOM, bark: BARK, leaves: leafage(g.tips, 4, { n: 9000, r: 25, size: 6.4, plump: .62, dir: SUN, under: .5 }).map((q) => sorted(BLOOM, q)), flex: .75 };
+  // live grass: the near bank, in front of everything
+  const near = [], r = rng(8); for (let i = 0; i < 900; i++) { const u = r(), side = u < .5 ? -1 : 1, x = W * .5 + side * W * (.5 - .34 * Math.pow(r(), 1.6)) + (r() - .5) * 30, edge = clamp((Math.abs(x / W - .5) - .14) / .36), y = H + 16 - edge * edge * 90 * (1 + .5 * tall) * r(); near.push({ x, y, h: (46 + 96 * r()) * (1 + .4 * tall) * (.4 + .6 * edge), w: 2.2 + 2.4 * r(), a: (r() - .5) * .5, d: r() * .3, tone: .1 + .62 * r() }); } near.sort((a, b) => a.y - b.y);
+  return { W, H, tall, f, cx, cy, P, T, hook, m, near: [0, 1, 2].map((i) => sorted(TURF, near.slice(i * 300, i * 300 + 300))), sims: new Map(), shore: cy + EYE * f / 62 };
 }
+// the stream's middle and half width, z metres away
+const mid = (z) => -2.9 + 2.6 * Math.sin(z / 13 + .4) - z * .02, half = (z) => 2.5 + .35 * Math.sin(z / 5) + z * .012;
+function backdrop(c, G) {
+  const { W, cy, shore, tall } = G, s = lerp(1, 1.15, tall), n1 = noise(3), n2 = noise(5), n3 = noise(6);
+  sky(c, W, G.H, shore, SKY, [W * .2, cy - 190 * s], { seed: 15, spread: lerp(1250, 1500, tall), flow: .14, n: 1500 }); const CL = ['#9dbcc6', '#bfd2d0', '#dfe2d6', '#f7ebdb', '#fffaf0']; cloud(c, W * .3, cy * .5, 540 * s, CL, SUN, 51, .26); cloud(c, W * .06, cy * .74, 330 * s, CL, SUN, 53, .24); cloud(c, W * .72, cy * .3, 420 * s, CL, SUN, 58, .24);
+  const h1 = (x) => cy - 128 * s - 62 * n1(x / 460), h2 = (x) => cy - 62 * s - 40 * n2(x / 380), h3 = (x) => cy - 16 * s - 22 * n3(x / 260);
+  F(c, HILL[0][1], (q) => { q.moveTo(-60, shore); for (let x = -60; x <= W + 60; x += 10) q.lineTo(x, h1(x)); q.lineTo(W + 60, shore); }); const m = []; for (let i = 0; i < 1300; i++) { const x = hash(i, 71) * (W + 80) - 40, v = hash(i, 72); m.push({ x, y: lerp(h1(x) + 3, cy, v), l: 20 + 30 * hash(i, 73), a: .15 * n1(x / 120) + .3 * Math.sign(n1(x / 230)), w: 2.6, tone: .55 - .3 * v + .3 * n1(x / 80 + 9) + .3 * (hash(i, 74) - .5) }); } print(c, HILL[0], sorted(HILL[0], m), (q, e) => cut(q, e.x, e.y, e.a, e.l, e.w));
+  grove(c, W, h2, cy + 6, [['#5e8a8b', '#76a08f', '#97b795', '#bccb9f', '#dedfb2'], HILL[1], ['#5e8a8b', '#76a08f', '#97b795', '#bccb9f', '#dedfb2']], 15 * s, SUN, 81, { dens: .8 }); grove(c, W, h3, shore + 2, [TURF.slice(0, 5), BLOOM.slice(1), ['#2b5e50', '#4a8052', '#77a15a', '#abc168', '#dedd8c']], 22 * s, SUN, 85, { dens: .7 });
+  // a farmhouse among them, end-on to the light
+  const x = W * lerp(.31, .22, tall), y = cy + 4, k = 1.05 * s; c.save(); c.translate(x, y); c.scale(k, k); F(c, '#c9bcae', (q) => poly(q, [[-34, 0], [-34, -30], [38, -30], [38, 0]])); F(c, '#fdf0dc', (q) => poly(q, [[-58, 0], [-58, -28], [-46, -48], [-34, -30], [-34, 0]])); F(c, '#7d4a52', (q) => poly(q, [[-36, -28], [-46, -50], [26, -50], [42, -28]])); F(c, '#b4685c', (q) => { for (let i = 0; i < 14; i++) slit(q, -40 + i * 5.4, -47, -31 + i * 5.4, -30, 1.4); q.rect(10, -62, 8, 16); }); F(c, '#4a5a6a', (q) => { for (const a of [-26, -8, 22]) q.rect(a, -21, 7, 10); q.rect(8, -18, 8, 18); q.rect(-50, -24, 6, 9); }); c.restore();
+}
+const f0 = (G) => G.f / G.m;
+// ground rises gently from the water on both sides; turf is laid in cuts, small far off and long close by
+const rise = (d) => .1 + .75 * smooth(d / 4.5) + .12 * Math.max(0, d - 4);
+function banks(c, G, mirror = 1) {
+  const { P, H } = G, spot = (z, d, side) => { const x = mid(z) + side * (half(z) + d); return P(x, mirror * rise(d), -z); };
+  for (const side of [-1, 1]) { F(c, TURF[2], (q) => { const a = [], b = []; for (let i = 0; i <= 60; i++) { const z = 2.4 * Math.pow(25, i / 60); a.push(spot(z, 0, side)); b.push(spot(z, 34 + z, side)); } poly(q, [...a, ...b.reverse()]); }); F(c, '#3b3a4a', (q) => { const a = [], b = []; for (let i = 0; i <= 60; i++) { const z = 2.4 * Math.pow(25, i / 60), e = P(mid(z) + side * half(z), 0, -z); a.push([e[0], e[1] + 1]); const o = P(mid(z) + side * (half(z) + .1), mirror * .15 * (1 + .4 * hash(i, 4)), -z); b.push(o); } poly(q, [...a, ...b.reverse()]); }); }
+  const tx = (G.T.x - G.cx) / G.m, tz = f0(G) , where = (i) => { const z = 2.6 * Math.pow(23, hash(i, 31)), side = hash(i, 32) < .5 ? -1 : 1, d = Math.pow(hash(i, 33), 1.5) * Math.min(24, 4 + z * 1.1), o = spot(z, d, side), k = G.f / z; if (o[0] < -90 || o[0] > G.W + 90 || o[1] > H + 70) return null; const shade = Math.hypot((mid(z) + side * (half(z) + d) - tx - .9) / 3.8, (z - tz + .2) / 1.7); return { x: o[0], y: o[1], k, tone: .6 - .3 * smooth((1.25 - shade) * 2.5) - .2 * clamp(1 - d * 1.5) + .1 * smooth((z - 8) / 20) }; };
+  ground(c, TURF, 21000, where, 37, { patch: .5 });
+  // turf hangs over the cut of the bank
+  const lip = []; for (let i = 0; i < 2600; i++) { const z = 2.5 * Math.pow(24, hash(i, 61)), side = i % 2 ? -1 : 1, o = spot(z, .05 - .1 * hash(i, 62), side), k = G.f / z; lip.push({ x: o[0], y: o[1] - mirror * k * .02, a: Math.PI / 2 + side * (.2 + .7 * hash(i, 63)), l: k * (.1 + .2 * hash(i, 64)), w: k * .02 + .6, tone: .15 + .55 * hash(i, 65) }); } print(c, TURF, sorted(TURF, lip), (q, e) => cut(q, e.x, e.y, e.a, e.l, e.w));
+  // daisies and fallen petals
+  for (const [ink, n, s] of [['#fff6e4', 420, 41], [BLOOM[3], 360, 43], [BLOOM[4], 360, 45]]) F(c, ink, (q) => { for (let i = 0; i < n; i++) { const pet = s > 41, z = pet ? G.f / G.m + (hash(i, s) - .5) * 5 : 3.5 * Math.pow(9, hash(i, s)), side = pet ? 1 : hash(i, s + 1) < .5 ? -1 : 1, d = pet ? Math.pow(hash(i, s + 2), 1.2) * 6 : hash(i, s + 2) * 6, o = spot(z, d, side), k = G.f / z; pet ? cut(q, o[0], o[1], hash(i, 9) - .5, k * .06, k * .012) : oval(q, o[0], o[1] - mirror * k * .05, k * .018, k * .012); } });
+}
+// a child of about seven on a board swing. The body leans back and the legs reach out on the way forward, and fold on the way back
+function rider(c, k, v) {
+  const seat = [0, 0], hip = [-.02, -.1], back = -.2 * v - .05, sh = [hip[0] + Math.sin(back) * .42, hip[1] - Math.cos(back) * .42], hd = [sh[0] + Math.sin(back * .4) * .2, sh[1] - .2], kn = [.33, -.09 - .03 * v], ft = [kn[0] + .33 * Math.sin(.25 + .62 * v), kn[1] + .33 * Math.cos(.25 + .62 * v)], hand = (s) => [s * .24 - .02, -.62];
+  c.save(); c.scale(k, k); F(c, '#4c3844', (q) => poly(q, [[-.3, -.01], [.3, -.01], [.3, .045], [-.3, .045]])); F(c, '#a08a80', (q) => q.rect(-.3, -.012, .6, .015));
+  F(c, '#6d4a48', (q) => { limb(q, [[hd[0] - .06, hd[1] - .04], [hd[0] - .19 - .1 * v, hd[1] + .08], [hd[0] - .22 - .22 * v, hd[1] + .24 - .1 * Math.abs(v)]], .1, .02); });
+  F(c, '#c78a6c', (q) => { limb(q, [sh, [sh[0] + .1, sh[1] + .06], hand(1)], .07, .05); limb(q, [[kn[0] - .02, kn[1] + .02], [ft[0] - .02, ft[1]]], .075, .055); }); F(c, '#e6ac88', (q) => limb(q, [kn, ft], .08, .055)); F(c, '#8c3f4a', (q) => { q.save(); q.translate(ft[0], ft[1]); q.rotate(.1 - .62 * v); form(q, [[-.05, -.05], [.05, -.04], [.15, .02], [.15, .055], [-.05, .055]]); q.restore(); });
+  // dress: hangs from the shoulders, lies over the thighs, its hem trailing behind the motion
+  F(c, '#d9a13f', (q) => form(q, [[sh[0] - .08, sh[1] - .02], [sh[0] + .08, sh[1] - .01], [hip[0] + .13, hip[1] - .12], [kn[0] + .03, kn[1] - .07], [kn[0] + .04, kn[1] + .06], [.1, .02], [-.17 - .1 * v, .1 + .02 * v], [-.2 - .06 * v, -.03], [hip[0] - .12, hip[1] - .14]])); F(c, '#f6d27c', (q) => { slit(q, sh[0] - .05, sh[1] + .02, hip[0] - .09, hip[1] - .04, .04); slit(q, hip[0] + .02, hip[1] - .1, kn[0], kn[1] - .05, .035); }); F(c, '#a4682f', (q) => { slit(q, -.02, -.02, kn[0] - .02, kn[1] + .035, .03); slit(q, -.08, -.05, -.18 - .1 * v, .08, .02); slit(q, sh[0] + .06, sh[1] + .05, hip[0] + .08, hip[1] - .06, .025); });
+  F(c, '#e6ac88', (q) => { limb(q, [[sh[0] - .02, sh[1] + .02], [sh[0] - .1, sh[1] + .05], hand(-1)], .075, .05); limb(q, [[sh[0], sh[1]], [hd[0], hd[1] + .08]], .07, .06); form(q, [[hd[0] - .09, hd[1] - .08], [hd[0] + .02, hd[1] - .13], [hd[0] + .1, hd[1] - .06], [hd[0] + .115, hd[1] + .01], [hd[0] + .07, hd[1] + .09], [hd[0] - .03, hd[1] + .09], [hd[0] - .1, hd[1] + .02]]); }); F(c, '#6d4a48', (q) => form(q, [[hd[0] - .09, hd[1] + .07], [hd[0] - .14, hd[1] - .05], [hd[0] - .06, hd[1] - .17], [hd[0] + .08, hd[1] - .15], [hd[0] + .1, hd[1] - .06], [hd[0] + .01, hd[1] - .06], [hd[0] - .03, hd[1] + .03]])); F(c, '#a87c62', (q) => slit(q, hd[0] - .09, hd[1] - .09, hd[0] + .05, hd[1] - .13, .02, -.01)); c.restore();
+}
+function duck(c, x, y, k, t, i, young) { const b = Math.sin(t * 2.1 + i * 1.7) * .012, n = .03 * Math.sin(t * (young ? 3.1 : 1.6) + i); c.save(); c.translate(x, y + b * k); c.scale(k, k); const A = young ? ['#8a6a3a', '#c79a45', '#f0cf74'] : ['#4a3f4a', '#83695a', '#c9a982'];
+  F(c, A[1], (q) => { form(q, [[-.3, -.12], [-.2, -.16], [0, -.18], [.15, -.15], [.21, -.06], [.16, .02], [-.16, .02], [-.27, -.04]]); limb(q, [[.13, -.1], [.17 + n * .4, -.21], [.18 + n, -.27]], .1, .07); oval(q, .2 + n, -.29, .065, .055); }); F(c, A[0], (q) => { cut(q, -.04, -.01, 0, .4, .035); cut(q, -.08, -.09, -.08, .3, .045); }); F(c, A[2], (q) => { cut(q, -.02, -.155, .05, .3, .022); cut(q, -.1, -.115, -.05, .2, .015); cut(q, .19 + n, -.325, .1, .08, .014); }); if (k > 60) { F(c, A[0], (q) => { for (let j = 0; j < 11; j++) cut(q, -.2 + .03 * j, -.035 - .03 * (j % 3), .12, .07, .012, .008); }); F(c, A[2], (q) => { for (let j = 0; j < 9; j++) cut(q, -.17 + .034 * j, -.075 - .025 * (j % 3), .1, .05, .008, .006); cut(q, .15 + n * .5, -.2, 1.35, .1, .014); }); } F(c, '#d9853f', (q) => form(q, [[.25 + n, -.31], [.34 + n, -.275], [.33 + n, -.255], [.25 + n, -.265]])); F(c, '#1d2a3c', (q) => circle(q, .218 + n, -.3, .01)); c.restore(); }
 
-// the swing and the child on it, hung from (0, 0) with ropes of length l; a is the angle, v how fast it is going
-function swing(c, a, v, l) {
-  c.save(); c.rotate(a);
-  S(c, C.cream, 3, (q) => { q.moveTo(-21, 0); q.lineTo(-21, l); q.moveTo(21, 0); q.lineTo(21, l); });
-  c.translate(0, l); const kick = .55 + .5 * v, hip = [-6, -8], knee = [24, -9], foot = [24 + 34 * Math.sin(kick), -9 + 34 * Math.cos(kick)];
-  F(c, BARK, (q) => { limb(q, [[-6, -84], [-24, -78 - 6 * v], [-40, -64 - 14 * v]], 13, 3); });                              // hair, streaming behind
-  F(c, SKIN[1], (q) => { limb(q, [knee, foot], 11, 8); }); F(c, C.cream, (q) => pill(q, foot[0] - 7, foot[1] - 3, 19, 9));
-  F(c, C.rust, (q) => pill(q, -30, 0, 60, 8));
-  F(c, C.orange, (q) => { limb(q, [[-8, -52], hip], 21, 27); limb(q, [hip, knee], 26, 17); });
-  F(c, C.cream, (q) => { limb(q, [[-8, -54], [-9, -40]], 21, 20); limb(q, [[-6, -48], [8, -36], [20, -52]], 9, 7); });
-  F(c, SKIN[1], (q) => { circle(q, 21, -54, 5); q.rect(-10, -64, 9, 12); oval(q, -4, -74, 12, 13); poly(q, [[6, -77], [12, -72], [6, -69]]); });
-  F(c, BARK, (q) => { blob(q, [[-17, -78], [-12, -89], [0, -91], [9, -84], [4, -81], [-5, -80], [-8, -68], [-15, -66]]); });
-  c.restore();
-}
-function bicycle(c, x, y, s) {
-  c.save(); c.translate(x, y); c.scale(s, s); c.rotate(-.03);
-  S(c, P.ink, 4.5, (q) => { circle(q, -40, -25, 24); circle(q, 42, -25, 24); });
-  S(c, P.ink, 1.6, (q) => { for (const w of [-40, 42]) for (let i = 0; i < 5; i++) { const a = i * TAU / 10 + .2; q.moveTo(w - 23 * Math.cos(a), -25 - 23 * Math.sin(a)); q.lineTo(w + 23 * Math.cos(a), -25 + 23 * Math.sin(a)); } });
-  S(c, '#2a7a6c', 5.5, (q) => { q.moveTo(-40, -25); q.lineTo(-2, -25); q.lineTo(-16, -66); q.lineTo(-40, -25); q.moveTo(-2, -25); q.lineTo(30, -66); q.lineTo(-14, -60); q.moveTo(42, -25); q.lineTo(28, -76); });
-  S(c, P.ink, 5, (q) => { q.moveTo(-30, -74); q.lineTo(-8, -74); q.moveTo(28, -78); q.lineTo(14, -84); });
-  F(c, C.rust, (q) => { poly(q, [[36, -74], [66, -74], [62, -50], [40, -50]]); }); F(c, C.cream, (q) => { for (const [a, b] of [[42, -78], [51, -82], [60, -78]]) circle(q, a, b, 6); });
-  c.restore();
-}
-function duck(c, x, y, s, t, young) {
-  c.save(); c.translate(x, y + 1.6 * Math.sin(t * 1.7 + x * .02)); c.scale(s, s);
-  F(c, young ? C.gold : C.cream, (q) => { blob(q, [[-34, -10], [-26, -4], [-20, 2], [18, 2], [27, -8], [22, -18], [2, -18], [-18, -14], [-36, -20]]); limb(q, [[17, -8], [19, -24], [22, -34]], 17, 11); circle(q, 23, -36, 10); });
-  F(c, young ? C.orange : '#b9c9c4', (q) => blob(q, [[-20, -9], [-6, -14], [9, -9], [2, -2], [-12, -2]]));
-  F(c, C.orange, (q) => pill(q, 30, -38, 15, 6)); F(c, P.ink, (q) => circle(q, 26, -39, 2));
-  c.restore(); S(c, C.cream, 2.5, (q) => { q.moveTo(x - 62 * s, y + 6); q.lineTo(x - 28 * s, y + 6); q.moveTo(x - 86 * s, y + 11); q.lineTo(x - 50 * s, y + 11); });
-}
-
-export function paint(c, p, t, G) {
-  const { W, H, HY, big, hill, field, bank, far, near, T, sun } = G;
-  sky(c, P, W, H, HY, sun.x, sun.y); orb(c, P, sun.x, sun.y, 78 * (.9 + .15 * G.tall));
-  bars(c, W, t, [[.32, HY * .2, 420, 28, C.cream, 6], [.38, HY * .27, 240, 20, C.cream, 6], [.86, HY * .5, 330, 22, C.cream, 9], [.05, HY * .66, 300, 20, P.cloud[1], 12]]);
-  sometimes(t, 34, 26, .9, seed + 1, (u, r) => { const x = -120 + u * (W + 240), y = HY * (.18 + .3 * r()); for (const [a, b] of [[0, 0], [-46, 20], [-88, -10]]) bird(c, P.ink, x + a, y + b, 1.1, t + a); });
-  // far hills, then an orchard hill with rows of young trees in flower, a farmhouse and a lane
-  layer(c, p, .06, () => F(c, P.far, (q) => land(q, W, H, hill)));
-  layer(c, p, .14, () => {
-    F(c, P.floors[0], (q) => land(q, W, H, field));
-    for (let i = 0; i * 74 * big < W + 120; i++) { const x = i * 74 * big - 50 + 14 * hash(i, 3), y = field(x) + (i % 2 ? 26 : 6) * big; if (Math.abs(x - W * .3) < 90 * big) continue; F(c, BARK, (q) => q.rect(x - 2.5, y - 26 * big, 5, 28 * big)); F(c, i % 3 ? PINK : PALE, (q) => { circle(q, x, y - 38 * big, 17 * big); circle(q, x - 13 * big, y - 30 * big, 12 * big); circle(q, x + 13 * big, y - 30 * big, 12 * big); }); }
-    const x = W * .3, y = field(x) + 22 * big; c.save(); c.translate(x, y); c.scale(big, big);
-    F(c, C.cream, (q) => { q.rect(-46, -44, 66, 46); poly(q, [[20, 2], [20, -44], [37, -66], [54, -44], [54, 2]]); }); F(c, C.rust, (q) => { poly(q, [[-52, -42], [22, -42], [38, -70], [-38, -70]]); q.rect(-24, -86, 11, 20); }); F(c, '#8c3322', (q) => poly(q, [[22, -42], [38, -70], [58, -42], [52, -38], [38, -60], [26, -38]]));
-    F(c, P.near, (q) => { q.rect(-36, -30, 12, 14); q.rect(-14, -30, 12, 14); q.rect(32, -22, 11, 24); circle(q, -58, -8, 15); circle(q, -72, -4, 11); circle(q, 66, -6, 13); }); c.restore();
-  });
-  // the meadow the tree stands on
-  layer(c, p, .26, () => {
-    F(c, P.mid, (q) => land(q, W, H, bank)); F(c, P.floors[1], (q) => land(q, W, H, (x) => bank(x) + 46 * big + 9 * n1(x / 90)));
-    F(c, C.cream, (q) => { for (let i = 0; i < 70; i++) { const x = hash(i, 11) * (W + 100) - 50, y = lerp(bank(x) + 14, H * .79, hash(i, 12)); circle(q, x, y, (2 + 2.6 * hash(i, 13)) * big); } }); F(c, PINK, (q) => { for (let i = 0; i < 60; i++) { const x = T.x + (hash(i, 14) + hash(i, 15) - 1) * 330 * T.s, y = bank(x) + (10 + 34 * hash(i, 16)) * big; pill(q, x, y, 11 * big, 4 * big); } });
-    const { x, y, s } = T, lean = 5 * osc(p, 3), sh = (q, k) => [q[0] + (lean + 3 * osc(p, 6 + k % 4, k * .17)) * (-q[1] / 420), q[1] + 2 * osc(p, 5, k * .23), q[2]];
-    F(c, P.near, (q) => oval(q, x + 10 * s, y + 6 * s, 270 * s, 13 * s));
-    c.save(); c.translate(x, y); c.scale(s, s);
-    F(c, ROSE, (q) => BACK.forEach((b, k) => circle(q, ...sh(b, k))));
-    F(c, BARK, (q) => { limb(q, [[-2, -16], [-14, -110], [6, -210], [2, -300]], 66, 32); limb(q, [[0, -190], [84, -272], [196, -330]], 34, 11); limb(q, [[-4, -180], [-84, -252], [-206, -290]], 34, 13); limb(q, [[-14, -14], [-46, 4], [-74, 8]], 34, 6); limb(q, [[12, -14], [42, 4], [70, 8]], 34, 6); });
-    F(c, '#7a5147', (q) => { limb(q, [[-18, -14], [-26, -110], [-8, -200]], 14, 7); limb(q, [[-30, -218], [-96, -262], [-190, -290]], 7, 4); });
-    F(c, PINK, (q) => BODY.forEach((b, k) => circle(q, ...sh(b, k + 9)))); F(c, PALE, (q) => TOP.forEach((b, k) => circle(q, ...sh(b, k + 20))));
-    F(c, ROSE, (q) => { for (let i = 0; i < 34; i++) { const b = BODY[i % BODY.length], a = hash(i, 21) * TAU, d = b[2] * .8 * hash(i, 22); q.moveTo(0, 0); circle(q, b[0] + d * Math.cos(a), b[1] + 8 + d * Math.sin(a), 4.5); } });
-    const w = TAU * t / 3.7, a = .3 * Math.sin(w) * (.85 + .15 * osc(p, 1)); c.translate(-148, -268); swing(c, a, -Math.cos(w), 196); c.restore();
-    bicycle(c, x + 96 * s, y + 10 * s, s * .98);
-  });
-  // the stream, its far bank, and the ducks
-  layer(c, p, .4, () => {
-    F(c, P.near, (q) => land(q, W, H, (x) => far(x) - 9 * big)); F(c, P.water[0], (q) => land(q, W, H, far)); F(c, P.water[1], (q) => land(q, W, H, (x) => far(x) + 34 * big + 7 * Math.sin(x / 74 - t * .35))); F(c, P.water[2], (q) => land(q, W, H, (x) => far(x) + 66 * big + 8 * Math.sin(x / 96 + 2 - t * .42)));
-    F(c, C.cream, (q) => passing(-t * 14, W, 130, 120, (x, i) => pill(q, x, H * .81 + (12 + 74 * hash(i, 31)) * big, (34 + 46 * hash(i, 32)) * big, 4 * big)));
-    F(c, PALE, (q) => passing(-t * 18, W, 84, 60, (x, i) => oval(q, x, H * .81 + (4 + 80 * hash(i, 33)) * big, 6 * big, 3 * big)));
-    const span = W + 700 * big, dx = frac(.42 + t / 210) * span - 130 * big, dy = far(W * .5) + 44 * big; duck(c, dx, dy, 1.25 * big, t); for (let i = 1; i < 5; i++) duck(c, dx - (44 + 50 * i) * big - 5 * Math.sin(t * .6 + i), dy + (i % 2 ? 7 : -3) * big, .58 * big, t, true);
-  });
-  // petals: each lets go of the crown, drifts down across the wind, and is gone in the grass or the water
-  for (const [ink, k0] of [[PALE, 0], [PINK, 1]]) F(c, ink, (q) => { for (let i = k0; i < 74; i += 2) { const life = 13 + 9 * hash(i, 41), v = t / life + hash(i, 42), id = Math.floor(v), u = v - id, x0 = T.x + (hash(i, id + 43) - .56) * 520 * T.s, y0 = T.y - (300 + 150 * hash(i, id + 60)) * T.s, y1 = H * (.75 + .13 * hash(i, 44)), r = (5 + 4 * hash(i, 45)) * big * clamp(u * 9) * clamp((1 - u) * 12), a = t * (.7 + hash(i, 46)) + i; if (r < .3) continue; const x = x0 - u * 330 * T.s * (.4 + hash(i, 47)) + 30 * Math.sin(a), y = lerp(y0, y1, u); q.moveTo(x + r, y); q.ellipse(x, y, r, r * (.35 + .3 * Math.abs(Math.sin(a * .8))), a * .5, 0, TAU); } });
-  // near bank: grass and tulips
-  layer(c, p, .85, () => {
-    const tulips = (x0, x1, n, k0) => { for (let i = 0; i < n; i++) { const x = lerp(x0, x1, (i + .6 * hash(i, k0)) / n), h = (74 + 66 * hash(i, k0 + 1)) * big, y = near(x) + 8, tx = x + h * (.1 * (hash(i, k0 + 2) - .5) + .045 * osc(p, 5, hash(i, k0 + 3))), ty = y - h, r = (13 + 4 * hash(i, k0 + 4)) * big, ink = [C.orange, ROSE, C.cream][i % 3];
-      S(c, P.near, 4.5 * big, (q) => { q.moveTo(x, y); q.quadraticCurveTo(x, y - h * .5, tx, ty); }); F(c, P.near, (q) => { q.moveTo(x, y); q.quadraticCurveTo(x - 24 * big, y - h * .3, x - 20 * big, y - h * .62); q.quadraticCurveTo(x - 4 * big, y - h * .3, x, y); });
-      F(c, ink, (q) => { q.moveTo(tx - r, ty - r * 1.3); q.quadraticCurveTo(tx - r * 1.25, ty + r * .9, tx, ty + r * .9); q.quadraticCurveTo(tx + r * 1.25, ty + r * .9, tx + r, ty - r * 1.3); q.lineTo(tx + r * .42, ty - r * .6); q.lineTo(tx, ty - r * 1.5); q.lineTo(tx - r * .42, ty - r * .6); q.closePath(); }); } };
-    grass(c, P.near, -80, W + 80, (x) => near(x) + 4, p, seed + 5, 42 * big, 15); tulips(-30, W * .27, 9, 51); tulips(W * .82, W + 30, 6, 71);
-    F(c, P.ink, (q) => land(q, W, H, (x) => near(x) + 18 * big)); grass(c, P.ink, -80, W + 80, (x) => near(x) + 22 * big, p, seed + 6, 36 * big, 13);
-  });
-}
-export const audit = { P, extras: [ROSE, PINK, PALE, BARK], hero: ({ T }) => [T.x - 300 * T.s, T.y - 560 * T.s, 605 * T.s, 575 * T.s] };
+export const paint = settled((c, p, t, G) => {
+  const { W, H, P, f, cx, cy, T, hook, m, shore, tall } = G;
+  lay(c, plate(c, G, 'back', (q) => backdrop(q, G)));
+  water(c, G, t, { y0: shore, eye: EYE, f, cx, cy, deep: '#2f6474', tint: .22, drift: [.1, -.7], rough: .8, scene: (q) => { q.save(); q.translate(0, 2 * shore); q.scale(1, -1); backdrop(q, G); q.restore(); banks(q, G, -1); const o = P((T.x - cx) / m, -.62, -f / m); q.save(); q.translate(0, 2 * o[1]); q.scale(1, -1); tree(q, 0, { ...T, y: o[1] }); q.restore(); } });
+  // petals on the water, and a duck with her brood going upstream along the quiet side
+  for (const [ink, s] of [[BLOOM[4], 0], [BLOOM[3], 1]]) F(c, ink, (q) => { for (let i = 0; i < 70; i++) { const lane = hash(i, s + 80) * 1.8 - .9, v = .42 * (1 - .7 * lane * lane), z = 30 - frac(hash(i, s + 81) + t * v / 27) * 27, o = P(mid(z) + lane * half(z), 0, -z), k = f / z; oval(q, o[0], o[1], k * .035, k * .012, .4 * Math.sin(i + t * .2)); } });
+  { const u = frac(.36 + t / 48), z = lerp(4.9, 8.3, .5 - .5 * Math.cos(u * TAU)), dir = Math.sin(u * TAU) >= 0 ? 1 : -1; for (let i = 5; i >= 0; i--) { const zz = z - (i ? .5 + i * .42 : 0) * dir * .55, X = mid(zz) + .5 - (i ? .45 + i * .34 : 0) + .05 * Math.sin(t + i * 2), o = P(X, 0, -zz), k = f / zz; S(c, '#d6e1cd', Math.max(1, k * .008), (q) => { const w = i ? .3 : .75; q.moveTo(o[0] + k * .12, o[1]); q.quadraticCurveTo(o[0] - k * .2, o[1] + k * .05, o[0] - k * w, o[1] + k * .1); q.moveTo(o[0] + k * .1, o[1] - k * .01); q.quadraticCurveTo(o[0] - k * .2, o[1] - k * .03, o[0] - k * w, o[1] - k * .05); }); duck(c, o[0], o[1], k * (i ? .52 : 1.05), t, i, i > 0); } }
+  lay(c, plate(c, G, 'banks', (q) => banks(q, G)));
+  // a line of birds far off
+  F(c, '#5b7488', (q) => { for (let i = 0; i < 5; i++) { const X = frac(.3 + t / 90 + i * .017) * (W + 300) - 150, Y = cy * .52 + 16 * Math.sin(i * 2.3) + 8 * Math.sin(t * .5 + i), glide = smooth(Math.sin(t * .8 + i * 1.9) * 2 + .6), b = Math.sin(t * 11 + i) * glide - .25; for (const s of [-1, 1]) { q.moveTo(X, Y); q.quadraticCurveTo(X + s * 7, Y - 9 * b - 3, X + s * 15, Y - 11 * b); q.quadraticCurveTo(X + s * 7, Y - 8 * b + .5, X, Y + 2.4); } } });
+  tree(c, t, T);
+  // the swing: length sets its beat, 2 pi root(l / g); a push each time keeps it going
+  { const at = rock(T, t), a = at(hook[0], hook[1]), ground = T.y + .1 * m, l = Math.min(3, (ground - a[1]) / m - .55), w = Math.sqrt(9.81 / l), amp = .44 + .05 * Math.sin(t * .13), ph = w * t * (1 - amp * amp / 16), ang = amp * Math.sin(ph) + amp ** 3 / 192 * Math.sin(3 * ph), v = Math.cos(ph) * (1 - .1 * Math.sin(ph)); c.save(); c.translate(a[0], a[1]); c.rotate(-ang); for (const s of [-1, 1]) S(c, s < 0 ? '#6e5a58' : '#c9b49a', .022 * m, (q) => { q.moveTo(s * .2 * m, -.05 * m); q.lineTo(s * .24 * m, l * m); }); c.translate(0, l * m); rider(c, m, v); c.restore(); }
+  // petals in the air
+  for (let i = 0; i < 90; i++) { const life = 13, v = t / life + hash(i, 90), id = Math.floor(v), age = (v - id) * life, near = i % 5 === 0, k = near ? 1.7 : 1, x0 = T.x + (hash(i, id + 91) - .62) * 400 * T.k, y0 = T.y - (170 + 190 * hash(i, id + 92)) * T.k;
+    const s = simulate(G.sims, i * 7919 + id, age, () => ({ x: x0, y: y0, u: 0, v: 0, a: hash(i, id + 93) * TAU, w: (hash(i, id + 94) - .5) * 8 }), (q, dt, at) => flutter(q, dt, [130 * (wind(q.x, t - age + at) - .3), 0], { g: 260, flat: 9, turn: .075 })), g = smooth(age * 2) * smooth((life - age) * 1.2), floor = near ? H + 40 : T.y + 1.1 * m; if (g > .02) F(c, BLOOM[3 + Math.floor(hash(i, id + 95) * 3)], (q) => { const w = Math.abs(Math.sin(s.a * .5 + age * 1.6)); oval(q, s.x, Math.min(s.y, floor), 5.6 * k * g, (1.2 + 2.6 * w) * k * g, s.a); }); }
+  if (G.sims.size > 600) G.sims.clear();
+  for (const b of G.near) blades(c, t, TURF, b, { flex: .34 });
+});

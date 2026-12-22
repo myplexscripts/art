@@ -1,81 +1,68 @@
-// Almanac Series No. 02: Sunflower Hour. Summer: the last hot light over a sunflower farm. A wind pump turns slowly
-// against a huge low sun, swallows hunt over the rows, and the nearest flowers nod with their backs to the evening.
-import { TAU, C, PALETTES, clamp, lerp, hash, noise, seedOf, osc, F, S, poly, circle, oval, pill, limb, land, layer, sky, orb, bars, grass } from './scene-kit.js?v=20261019-after-hours-detail';
+// Almanac Series No. 02: Sunflower Hour. Summer: a lane between sunflowers, a wind pump, and thunderheads piling up far off.
+// Gusts cross the field as waves you can follow; the pump turns by exactly the wind that has gone through it.
+import { TAU, clamp, lerp, smooth, hash, noise, F, S, poly, circle, oval, cut, slit, limb, sorted, print, wind, blown, lean, camera, plate, lay, settled, sky, cloud, grove, ground } from './cutlight.js?v=20261019-after-hours-detail';
 
-export const title = 'SUNFLOWER HOUR', no = 'No. 02', text = '#8c4f24', dark = '#2b1710', audio = 'savanna';
-const P = PALETTES.amberDawn, seed = seedOf(title), n1 = noise(seed), n2 = noise(seed + 1);
-const LEAF = '#5c6b2e', DEEP = '#3b4722', STRAW = '#f6d27a', FRESH = '#8a9440';
+export const title = 'SUNFLOWER HOUR', no = 'No. 02', text = '#1f5a63', dark = '#16323f', audio = 'lavender';
+const SKY = ['#1f6d86', '#3b8a9c', '#67a8ab', '#9cc5b8', '#cfdcc0', '#f2e6c4'], SUN = [-.7, -.71], EYE = 2.75;
+const GOLD = ['#8a4a1e', '#c0701f', '#e59a22', '#f6bd35', '#fcd965', '#fff0a8'], LEAF = ['#12343c', '#1d4f47', '#34704a', '#5b9150', '#8fb35b', '#c5d37c'], SEED = ['#2a1622', '#4a2526', '#70392a', '#9c5a34'], EARTH = ['#4a3a44', '#76564c', '#a47c5c', '#cda678', '#e8cd9c'];
+const FAR = [['#3f7f83', '#5d9a8c', '#82b295', '#abc79d', '#d3d9a9'], ['#4a7f74', '#6b9a78', '#93b280', '#bcc889', '#dfd99a']];
+const LANE = 1.05, ROW = 1.05, GAP = .72;
 
 export function make(W, H) {
-  const tall = clamp((1500 - W) / 400), big = 1 + .35 * tall, HY = H * lerp(.6, .6, tall);
-  const hill = (x) => HY - 14 - 46 * big * Math.abs(n1(x / 300)), rise = (x) => HY + 16 * big - 22 * big * n2(x / 380);
-  const near = (x) => H * .97 + 8 * n1(x / 90 + 7), s = lerp(1.16, 1.6, tall) * Math.min(1, H / 1000);
-  // the big flowers in front: [x share, height, size]; a cluster on each side leaves the middle open
-  const LEFT = [[-.005, .37, 1], [.085, .29, .8], [.17, .345, .9], [.25, .24, .72], [.325, .17, .58]], RIGHT = [[1.01, .4, .95], [.935, .28, .8], [.865, .2, .62]];
-  const FLOWERS = [...LEFT, ...RIGHT].map(([fx, h, k], i) => ({ x: W * fx, h: Math.min(H * h, 620 * big) * lerp(1, .82, tall), r: 80 * k * big, i })).sort((a, b) => a.r - b.r);
-  return { W, H, HY, tall, big, hill, rise, near, s, FLOWERS, pump: { x: W * lerp(.63, .62, tall) }, sun: { x: W * lerp(.42, .42, tall), y: HY - H * .13 } };
+  const tall = clamp((1560 - W) / 360), f = lerp(1420, 1300, tall), cx = W * lerp(.36, .4, tall), cy = H * lerp(.5, .54, tall), P = camera([0, EYE, 0], [0, EYE, -10], f, cx, cy), near = [], far = [];
+  for (let j = 0; j < 120; j++) { const z = 3.1 + j * GAP; for (let i = 0; i < 90; i++) for (const s of [-1, 1]) { const id = j * 500 + i * 2 + (s > 0), x = s * (LANE + .45 + i * ROW) + (hash(id, 1) - .5) * .4, zz = z + (hash(id, 2) - .5) * .4, h = 1.62 + .42 * hash(id, 3), o = P(x, 0, -zz), k = f / zz; if (o[0] < -k * .8 || o[0] > W + k * .8) continue; const e = { id, x: o[0], y: o[1], k, h, face: -.25 + .5 * (hash(id, 4) - .5), tilt: .16 + .22 * hash(id, 5), r: .15 + .05 * hash(id, 6), z: zz }; (zz < 9.5 ? near : far).push(e); } }
+  const by = (a, b) => b.z - a.z; return { W, H, tall, f, cx, cy, P, near: near.sort(by), far: far.sort(by) };
 }
-// one sunflower head: two rows of pointed petals round a dark, seeded middle, turned a little to one side
-function head(c, x, y, r, a, k) {
-  c.save(); c.translate(x, y); c.rotate(a); c.scale(.9, 1);
-  const ring = (n, r0, r1, w, ph) => (q) => { for (let i = 0; i < n; i++) { const b = i * TAU / n + ph, u = Math.cos(b), v = Math.sin(b), m = (r0 + r1) / 2; q.moveTo(u * r0 - v * w * .6, v * r0 + u * w * .6); q.quadraticCurveTo(u * m - v * w, v * m + u * w, u * r1, v * r1); q.quadraticCurveTo(u * m + v * w, v * m - u * w, u * r0 + v * w * .6, v * r0 - u * w * .6); q.closePath(); } };
-  F(c, C.orange, ring(17, r * .42, r * 1.02, r * .17, .18 + k)); F(c, C.gold, ring(17, r * .42, r * .96, r * .15, k)); F(c, STRAW, ring(17, r * .5, r * .74, r * .04, k));
-  F(c, P.ink, (q) => circle(q, 0, 0, r * .5)); F(c, P.near, (q) => circle(q, 0, 0, r * .4)); F(c, P.ink, (q) => circle(q, 0, 0, r * .2));
-  F(c, P.mid, (q) => { for (let i = 0; i < 26; i++) { const d = r * .45 * Math.sqrt((i + .5) / 26), b = i * 2.39996; circle(q, d * Math.cos(b), d * Math.sin(b), r * .026); } });
-  c.restore();
+// a flower head, turned a little away from us and nodding: two rings of petals, then seeds set at the golden angle
+function flower(c, x, y, k, m, sway) {
+  const r = m.r * k, wide = Math.cos(m.face), high = Math.cos(m.tilt), a0 = m.id + sway * .25; const at = (a, d) => [x + Math.cos(a) * d * r * wide, y + Math.sin(a) * d * r * high + d * d * r * .05]; F(c, LEAF[1], (q) => { for (let i = 0; i < 9; i++) { const a = a0 + i / 9 * TAU, p = at(a, .5), e = at(a, 1.5); slit(q, p[0], p[1], e[0], e[1], r * .16); } });
+  for (const [n, d1, w, dt, off] of [[17, 2.02, .21, -.16, 0], [16, 1.78, .19, .1, .5]]) { const M = []; for (let i = 0; i < n; i++) { const a = a0 + (i + off + .3 * (hash(i, m.id) - .5)) / n * TAU, l = d1 * (.88 + .22 * hash(i, m.id + 1)), p = at(a, .72), e = at(a + .1 * (hash(i, m.id + 2) - .5), l); M.push({ p, e, w: r * w, b: r * .08 * (hash(i, m.id + 3) - .5), tone: .58 + dt + .27 * (Math.cos(a) * SUN[0] + Math.sin(a) * SUN[1]) + .16 * (hash(i, m.id + 4) - .5) }); } print(c, GOLD, sorted(GOLD, M), (q, v) => slit(q, v.p[0], v.p[1], v.e[0], v.e[1], v.w, v.b)); if (k > 190) F(c, GOLD[1], (q) => { for (const v of M) slit(q, v.p[0], v.p[1], lerp(v.p[0], v.e[0], .62), lerp(v.p[1], v.e[1], .62), r * .022); }); }
+  F(c, SEED[0], (q) => oval(q, x, y, r * .98 * wide, r * .98 * high)); const n = clamp(Math.round(r * 2.6), 14, 120), M = []; for (let i = 1; i < n; i++) { const d = Math.sqrt(i / n) * .93, a = i * 2.39996 + m.id, p = at(a, d); M.push({ p, a, s: r * (.05 + .05 * d) * (60 / Math.max(30, n)) ** .5 + .5, tone: .4 + (d > .62 ? .36 : d < .3 ? -.05 : .12) + .3 * (Math.cos(a) * SUN[0] + Math.sin(a) * SUN[1]) * d }); } print(c, SEED, sorted(SEED, M), (q, v) => oval(q, v.p[0], v.p[1], v.s * 1.3, v.s * .8, v.a));
 }
-function windpump(c, x, y, s, t, p) {
-  c.save(); c.translate(x, y); c.scale(s, s); const top = -372;
-  // lattice tower
-  const leg = (u) => lerp(66, 13, u), Y = (u) => lerp(0, top, u);
-  S(c, P.ink, 6.5, (q) => { q.moveTo(-66, 4); q.lineTo(-13, top); q.moveTo(66, 4); q.lineTo(13, top); q.moveTo(0, 0); q.lineTo(0, top); });
-  S(c, P.ink, 3.2, (q) => { const L = [0, .19, .36, .52, .66, .79, .9]; L.forEach((u, i) => { q.moveTo(-leg(u), Y(u)); q.lineTo(leg(u), Y(u)); const v = L[i + 1]; if (v) { q.moveTo(-leg(u), Y(u)); q.lineTo(leg(v), Y(v)); q.moveTo(leg(u), Y(u)); q.lineTo(-leg(v), Y(v)); } }); });
-  F(c, P.ink, (q) => { q.rect(-34, top + 22, 68, 7); q.rect(-34, top + 2, 3, 22); q.rect(31, top + 2, 3, 22); });
-  // the tail swings a few degrees as the wind shifts; the wheel turns on the front
-  c.translate(0, top - 12); c.rotate(.035 * osc(p, 2)); F(c, P.ink, (q) => { q.rect(0, -3.5, 128, 7); pill(q, -16, -12, 44, 24); }); F(c, C.rust, (q) => poly(q, [[104, -34], [178, -46], [162, 0], [178, 46], [104, 34], [116, 0]])); F(c, C.cream, (q) => poly(q, [[128, -38], [144, -40.5], [136, 0], [144, 40.5], [128, 38], [134, 0]]));
-  const a = t * .55 + .3 * Math.sin(t * .11), n = 18; c.translate(-10, 0);
-  F(c, P.near, (q) => { for (let i = 0; i < n; i++) { const b = i * TAU / n + a, e = .105; const pt = (r, d) => [r * Math.cos(b + d), r * Math.sin(b + d)]; poly(q, [pt(40, -e * 1.2), pt(104, -e), pt(104, e * .55), pt(40, e * .7)]); } });
-  F(c, P.ink, (q) => { for (let i = 0; i < n; i++) { const b = i * TAU / n + a, pt = (r, d) => [r * Math.cos(b + d), r * Math.sin(b + d)]; poly(q, [pt(40, .02), pt(104, .0), pt(104, .058), pt(40, .074)]); } });
-  S(c, P.ink, 3.5, (q) => { circle(q, 0, 0, 86); q.moveTo(46, 0); q.arc(0, 0, 46, 0, TAU); for (let i = 0; i < 6; i++) { const b = i * TAU / 6 + a; q.moveTo(0, 0); q.lineTo(86 * Math.cos(b), 86 * Math.sin(b)); } });
-  F(c, C.rust, (q) => circle(q, 0, 0, 11)); F(c, P.ink, (q) => circle(q, 0, 0, 4.5)); c.restore();
+// one plant: stem bends as a rod fixed at the root, so its top moves most; the heavy head follows late and dips
+function plant(c, m, t) {
+  const { x, y, k, h, id } = m, s = lean(x, t, 2.5 + .6 * hash(id, 7), .17) - .35, late = lean(x, t - .12, 1.9, .16) - .35, b = s * .13 * h * k, tx = x + b, ty = y - h * k * (1 - .4 * (s * .13) ** 2), mx = x + b * .3, my = y - h * k * .52; const on = (u) => [lerp(lerp(x, mx, u), lerp(mx, tx, u), u), lerp(lerp(y, my, u), lerp(my, ty, u), u)];
+  F(c, LEAF[2], (q) => limb(q, [0, .25, .5, .75, 1].map(on), .05 * k, .028 * k)); F(c, LEAF[4], (q) => { for (let i = 0; i < 4; i++) { const p = on(i / 4), e = on((i + 1.1) / 4); slit(q, p[0] - .012 * k, p[1], e[0] - .008 * k, e[1], .007 * k); } });
+  for (let i = 0; i < 7; i++) { const u = .16 + i * .115, p = on(u), side = i % 2 ? 1 : -1, l = (.4 - .2 * u) * k * (.85 + .3 * hash(i, id)), drop = .28 + .35 * hash(i, id + 1) + .1 * Math.sin(t * 2.6 + i * 2 + id) * wind(x, t), e = [p[0] + side * l * Math.cos(drop) + b * .1, p[1] + l * (Math.sin(drop) - .12)], g = [lerp(p[0], e[0], .4), lerp(p[1], e[1], .4) - l * .2], w = l * .27, lit = side < 0 ? 3 : 2; F(c, LEAF[lit - (u < .45 ? 1 : 0)], (q) => { q.moveTo(p[0], p[1]); q.bezierCurveTo(p[0] + side * w * .4, p[1] - w * 1.5, g[0] + side * w, g[1] - w * .8, e[0], e[1]); q.bezierCurveTo(g[0] + side * w * .8, g[1] + w * 1.5, p[0] + side * w * .5, p[1] + w * 1.2, p[0], p[1]); }); F(c, LEAF[lit + (u < .45 ? 0 : 1)], (q) => { slit(q, p[0], p[1], e[0], e[1], l * .025, -side * l * .12); for (let j = 1; j < 5; j++) { const v = j / 5.5, a = [lerp(p[0], e[0], v), lerp(p[1], e[1], v) - l * .22 * v * (1 - v) * 2]; slit(q, a[0], a[1], a[0] + side * l * .13, a[1] - l * .15 * (1 - v * .6), l * .03); if (lit > 2) slit(q, a[0], a[1], a[0] + side * l * .15, a[1] + l * .13 * (1 - v * .6), l * .02); } }); }
+  const hx = x + late * .13 * h * k, hy = ty - .02 * k; F(c, LEAF[2], (q) => limb(q, [[tx, ty + .04 * k], [(tx + hx) / 2, hy - .03 * k], [hx, hy]], .034 * k, .03 * k)); flower(c, hx, hy + .05 * k, k, m, late);
 }
-
-export function paint(c, p, t, G) {
-  const { W, H, HY, big, hill, rise, near, s, FLOWERS, pump, sun } = G;
-  sky(c, P, W, H, HY, sun.x, sun.y, [900 * big, 620 * big, 380 * big]); orb(c, P, sun.x, sun.y, 176 * big);
-  bars(c, W, t, [[.02, H * .1, 460, 28, P.cloud[1], 5], [.12, H * .135, 260, 20, P.cloud[1], 5], [.72, H * .2, 380, 24, P.cloud[1], 8], [.9, H * .07, 300, 22, P.cloud[0], 6]]);
-  // swallows, looping over the field
-  for (let i = 0; i < 6; i++) { const w = t * (.16 + .03 * hash(i, 1)) + i * 1.9, x = W * .5 + W * (.2 + .2 * hash(i, 2)) * Math.sin(w), y = H * .27 + H * .1 * Math.sin(w * 1.7 + i) + i * 9, dir = Math.cos(w), f = Math.sin(t * (3 + hash(i, 3)) + i), k = (1 + .5 * hash(i, 4)) * big; F(c, P.ink, (q) => { limb(q, [[x - 13 * dir * k, y + 1], [x, y], [x + 11 * dir * k, y - 1]], 2.5 * k, 6 * k); poly(q, [[x + 5 * dir * k, y - 2], [x - 5 * dir * k, y - 2], [x - 15 * dir * k, y - (6 + 13 * f) * k]]); poly(q, [[x + 5 * dir * k, y + 2], [x - 5 * dir * k, y + 2], [x - 12 * dir * k, y + (8 - 9 * f) * k]]); poly(q, [[x - 9 * dir * k, y - 1], [x - 24 * dir * k, y - 5 * k], [x - 15 * dir * k, y], [x - 24 * dir * k, y + 5 * k]]); }); }
-  layer(c, p, .05, () => F(c, P.far, (q) => { land(q, W, H, hill); for (let i = 0; i * 34 < W + 120; i++) { const x = i * 34 - 60; if (hash(i, 5) > .55) circle(q, x, hill(x), (7 + 13 * hash(i, 6)) * big); } }));
-  // the farm: a barn, a silo and a house under two poplars
-  layer(c, p, .12, () => {
-    F(c, P.floors[0], (q) => land(q, W, H, rise)); const x = W * lerp(.2, .2, G.tall), y = rise(x) + 10 * big; c.save(); c.translate(x, y); c.scale(1.15 * big, 1.15 * big);
-    F(c, P.mid, (q) => { oval(q, -118, -58, 14, 60); oval(q, -92, -44, 11, 46); oval(q, 176, -40, 11, 44); });
-    F(c, P.near, (q) => { q.rect(-72, -88, 30, 90); q.moveTo(-72, -86); q.arc(-57, -86, 15, Math.PI, 0); }); F(c, C.rust, (q) => { for (let i = 0; i < 4; i++) q.rect(-72, -74 + i * 19, 30, 2.5); });
-    F(c, '#8c3322', (q) => poly(q, [[-34, 2], [-34, -48], [-20, -74], [8, -90], [36, -74], [50, -48], [50, 2]])); F(c, P.ink, (q) => { poly(q, [[-40, -46], [-24, -78], [8, -96], [40, -78], [56, -46], [50, -46], [36, -73], [8, -89], [-20, -73], [-34, -46]]); q.rect(50, -46, 44, 0); });
-    F(c, C.cream, (q) => { q.rect(-10, -34, 36, 3); q.rect(-10, -34, 3, 36); q.rect(23, -34, 3, 36); poly(q, [[-10, -34], [-6, -34], [26, 2], [22, 2]]); poly(q, [[26, -34], [22, -34], [-10, 2], [-6, 2]]); q.rect(0, -66, 16, 14); }); F(c, P.ink, (q) => q.rect(3, -63, 10, 9));
-    F(c, C.cream, (q) => q.rect(86, -36, 62, 38)); F(c, P.near, (q) => { poly(q, [[78, -34], [96, -58], [138, -58], [156, -34]]); q.rect(124, -70, 9, 16); q.rect(112, -20, 11, 22); }); F(c, C.gold, (q) => { q.rect(94, -26, 10, 11); q.rect(130, -26, 10, 11); }); c.restore();
-  });
-  // rows of flowers, smaller and closer together the further off they are
-  layer(c, p, .2, () => {
-    F(c, P.mid, (q) => land(q, W, H, (x) => HY + 40 * big));
-    const rows = Math.round(7 + 4 * G.tall), mid = rows >> 1; for (let j = 0; j < rows; j++) { const u = j / (rows - 1), y = HY + (46 + 285 * Math.pow(u, 1.5) * (H * .4 / (430)) ), r = lerp(6, 27 + 14 * G.tall, Math.pow(u, 1.2)) * big, gap = r * 2.15, h = r * 2.2;
-      if (j === mid) windpump(c, pump.x, y + 6, s, t, p);
-      F(c, j % 2 ? DEEP : LEAF, (q) => { land(q, W, H, (x) => y + h * .35 + r * .25 * Math.sin(x / (r * 1.4) + j)); });
-      const it = []; for (let i = 0; i * gap < W + 160; i++) { const x = i * gap - 80 + (j % 2) * gap / 2 + r * .5 * (hash(i, j + 20) - .5), b = y - h * .25 * hash(i, j + 30); it.push([x + r * .16 * osc(p, 5, x / W * .8 + j * .1), b, i]); }
-      F(c, j % 2 ? DEEP : LEAF, (q) => { for (const [x, b] of it) { q.rect(x - r * .09, b, r * .18, h); oval(q, x + r * .6, b + r * 1.35, r * .6, r * .28); oval(q, x - r * .6, b + r * 1.6, r * .6, r * .28); } });
-      F(c, j < 2 ? C.orange : C.gold, (q) => { for (const [x, b, i] of it) { if (r < 12 * big) circle(q, x, b, r * .82); else { for (let k = 0; k < 22; k++) { const a = k * TAU / 22 + i, m = k % 2 ? r * .62 : r, X = x + m * Math.cos(a), Y = b + m * Math.sin(a); k ? q.lineTo(X, Y) : q.moveTo(X, Y); } q.closePath(); } } });
-      F(c, P.near, (q) => { for (const [x, b] of it) circle(q, x, b, r * .42); }); if (r > 14 * big) F(c, P.ink, (q) => { for (const [x, b] of it) circle(q, x, b, r * .22); });
-    }
-  });
-  // the nearest flowers
-  layer(c, p, .85, () => {
-    F(c, P.ink, (q) => land(q, W, H, near)); grass(c, P.ink, -80, W + 80, near, p, seed + 4, 80 * big, 13);
-    for (const f of FLOWERS) { const y = near(f.x) + 20, w = f.r * (.34 * osc(p, 5, f.i * .13) + .12 * osc(p, 9, f.i * .2)), tx = f.x + w + f.r * .3 * (f.i < 5 ? 1 : -1), ty = y - f.h, r = f.r, side = f.i % 2 ? 1 : -1;
-      F(c, FRESH, (q) => limb(q, [[f.x, y], [f.x + w * .2, y - f.h * .4], [f.x + w * .6, y - f.h * .78], [tx, ty]], r * .3, r * .2));
-      const leaf = (u, d, l) => { const bx = f.x + w * u * u, by = y - f.h * u, ex = bx + d * l * r, ey = by + r * (.35 + .1 * osc(p, 7, u + f.i)); return (q) => { q.moveTo(bx, by); q.bezierCurveTo(bx + d * r * .3, by - r * .75, ex - d * r * .5, ey - r * .7, ex, ey); q.bezierCurveTo(ex - d * r * .6, ey + r * .25, bx + d * r * .4, by + r * .5, bx, by); q.closePath(); }; };
-      for (const [u, d, l, ink] of [[.3, side, 1.5, FRESH], [.5, -side, 1.55, FRESH], [.68, side, 1.2, FRESH]]) { F(c, ink, leaf(u, d, l)); const bx = f.x + w * u * u, by = y - f.h * u; S(c, LEAF, r * .06, (q) => { q.moveTo(bx, by); q.quadraticCurveTo(bx + d * r * .7, by - r * .3, bx + d * (l - .25) * r, by + r * .2); }); }
-      head(c, tx, ty, r, .12 * osc(p, 5, f.i * .13) + (f.i < 5 ? .12 : -.12), f.i * .7); }
-  });
+function backdrop(c, G) {
+  const { W, cy, tall, far, P, f } = G, s = lerp(1, 1.12, tall), n1 = noise(3), n2 = noise(6), n3 = noise(13);
+  sky(c, W, G.H, cy + 6, SKY, [W * .1, cy - 60], { seed: 25, spread: lerp(1450, 1650, tall), flow: .13, n: 1500 });
+  const CL = ['#7da6ab', '#a3bcb6', '#d0cfb9', '#f3dfbd', '#fff4d8']; for (const [x, y, w, sd, fl] of [[.8, 20, 700, 71, .62], [.64, 14, 520, 72, .5], [.97, 8, 560, 73, .72], [.13, 60, 420, 74, .3], [.42, 330, 330, 75, .24], [.08, 380, 260, 76, .24]]) cloud(c, W * x, cy - y * s - 24, w * s, CL, SUN, sd, fl);
+  const h1 = (x) => cy - 34 * s - 26 * n1(x / 420), h2 = (x) => cy - 10 * s - 10 * n2(x / 260); F(c, FAR[0][1], (q) => { q.moveTo(-60, cy + 12); for (let x = -60; x <= W + 60; x += 10) q.lineTo(x, h1(x)); q.lineTo(W + 60, cy + 12); }); const m = []; for (let i = 0; i < 1000; i++) { const x = hash(i, 71) * (W + 80) - 40, v = hash(i, 72); m.push({ x, y: lerp(h1(x) + 3, cy, v), l: 26 + 40 * hash(i, 73), a: .12 * n3(x / 90), w: 2, tone: .5 + .35 * n1(x / 70 + 9) + .4 * (hash(i, 74) - .5) }); } print(c, FAR[0], sorted(FAR[0], m), (q, e) => cut(q, e.x, e.y, e.a, e.l, e.w)); grove(c, W, h2, cy + 9, [FAR[1], LEAF.slice(1), FAR[1]], 11 * s, SUN, 81, { dens: .5 });
+  // the farm: a barn with a hipped roof and a house beside it, in a clump of trees
+  { const x = W * lerp(.2, .13, tall), y = cy + 8, k = 1.05 * s; c.save(); c.translate(x, y); c.scale(k, k); F(c, '#7d2f35', (q) => q.rect(-10, -36, 86, 36)); F(c, '#c25241', (q) => poly(q, [[-52, 0], [-52, -36], [-44, -54], [-31, -64], [-18, -54], [-10, -36], [-10, 0]])); F(c, '#e58a5c', (q) => { for (let i = 0; i < 7; i++) slit(q, -49 + i * 6, -3, -49 + i * 6, -36 - 14 * hash(i, 3), 1); }); F(c, '#4d5b6e', (q) => poly(q, [[-10, -36], [-18, -54], [-31, -65], [60, -65], [72, -54], [80, -36]])); F(c, '#8b9aa0', (q) => { for (let i = 0; i < 18; i++) slit(q, -25 + i * 5, -63, -7 + i * 5, -37, 1.1); }); F(c, '#fbeccb', (q) => { q.rect(-37, -26, 12, 26); q.rect(-35, -48, 8, 8); }); F(c, '#7d2f35', (q) => { q.rect(-35.5, -24, 9, 24); }); c.restore(); grove(c, W, () => y - 4, y + 3, [LEAF.slice(0, 5)], 20 * s, SUN, 83, { dens: .3, x0: x - 130 * k, x1: x - 60 * k }); grove(c, W, () => y - 4, y + 3, [LEAF.slice(0, 5)], 24 * s, SUN, 84, { dens: .3, x0: x + 78 * k, x1: x + 150 * k }); }
+  // soil, the lane with its two ruts, then every plant beyond the near rows
+  F(c, LEAF[1], (q) => q.rect(-60, cy + 5, W + 120, G.H)); F(c, EARTH[2], (q) => { const a = P(-LANE, 0, -2), b = P(LANE, 0, -2); poly(q, [P(-LANE, 0, -400), P(LANE, 0, -400), b, a]); });
+  ground(c, EARTH, 5200, (i) => { const z = 2.2 * Math.pow(40, hash(i, 21)), x = (hash(i, 22) * 2 - 1) * LANE * 1.02, o = P(x, 0, -z), rut = Math.exp(-(((Math.abs(x) - .62) / .17) ** 2)); return o[1] > G.H + 60 ? null : { x: o[0], y: o[1], k: f / z, tone: .56 + .3 * rut - .1 * (Math.abs(x) > 1) }; }, 23, { tuft: false, broad: .42, patch: .8 });
+  const tufts = []; for (let i = 0; i < 3600; i++) { const z = 2.6 * Math.pow(26, hash(i, 31)), lane = hash(i, 32), x = lane < .4 ? (hash(i, 33) - .5) * .55 : (lane < .7 ? -1 : 1) * (LANE + .3 * (hash(i, 33) - .4)), o = P(x, 0, -z), k = f / z; tufts.push({ z, x: o[0], y: o[1], a: -1.57 + (hash(i, 34) - .5), l: k * (.07 + .13 * hash(i, 35)), w: k * .014 + .4, tone: .25 + .65 * hash(i, 36) }); } print(c, LEAF, sorted(LEAF, tufts), (q, e) => cut(q, e.x, e.y - e.l * .35, e.a, e.l, e.w, e.w));
+  // the dark between the stalks, thick with leaves
+  F(c, LEAF[0], (q) => { for (const s of [-1, 1]) { const x = s * (LANE + .3); poly(q, [P(x, 0, -2.2), P(x, 0, -90), P(x, .95, -90), P(x, .95, -2.2)]); poly(q, [P(x, 0, -2.2), P(x * 30, 0, -2.2), P(x * 30, .9, -3), P(x, .9, -3)]); } }); { const L = [...far.filter((e) => e.k > 70), ...G.near], m = []; for (const e of L) for (let j = 0; j < 11; j++) { const u = hash(j, e.id + 40); m.push({ x: e.x + (hash(j, e.id + 41) - .5) * e.k * .9, y: e.y - e.k * (.05 + 1.0 * u), z: e.z, a: (hash(j, e.id + 42) - .5) * 1.5 + (j % 2 ? .4 : 2.7), l: e.k * (.24 + .16 * hash(j, e.id + 43)), w: e.k * .075, tone: .02 + .42 * u + .14 * hash(j, e.id + 44) }); } m.sort((a, b) => b.z - a.z); for (let i = 0; i < m.length; i += 500) print(c, LEAF, sorted(LEAF, m.slice(i, i + 500)), (q, e) => cut(q, e.x, e.y, e.a, e.l, e.w, e.w * .6)); }
+  for (let i = 0; i < far.length;) { const lot = [], g = [], h = [], d = [], z0 = far[i].z; while (i < far.length && far[i].z > z0 * .94) { const e = far[i++]; lot.push(e); const { x, y, k } = e, fog = smooth((e.z - 20) / 60) * .16, wave = .1 * n2(x / k / 5 + 3) ; for (let j = 0; j < (k > 55 ? 7 : 3); j++) g.push({ x: x + (hash(j, e.id) - .5) * k * .8, y: y - k * (.35 + 1.05 * hash(j, e.id + 1)), a: (hash(j, e.id + 2) - .5) * 1.8, l: k * .5, w: k * .11, tone: .25 + .5 * hash(j, e.id + 1) + .16 * (hash(j, e.id + 3) - .5) + fog }); const top = y - e.h * k, R = e.r * k * 1.7; for (let j = 0; j < (k > 50 ? 13 : 7); j++) { const a = j / (k > 50 ? 13 : 7) * TAU + e.id; h.push({ x: x + Math.cos(a) * R * .55, y: top + Math.sin(a) * R * .5, a, l: R * 1.05, w: R * .3, tone: .57 + .3 * (Math.cos(a) * SUN[0] + Math.sin(a) * SUN[1]) + wave + .14 * (hash(j, e.id) - .5) }); } d.push([x, top, e.r * k * .85]); }
+    print(c, LEAF, sorted(LEAF, g), (q, e) => cut(q, e.x, e.y, e.a, e.l, e.w)); print(c, GOLD, sorted(GOLD, h), (q, e) => cut(q, e.x, e.y, e.a, e.l, e.w)); F(c, SEED[1], (q) => d.forEach((e) => oval(q, e[0], e[1], e[2], e[2] * .92))); F(c, SEED[3], (q) => d.forEach((e) => cut(q, e[0] - e[2] * .25, e[1] - e[2] * .35, -.6, e[2] * 1.1, e[2] * .22))); }
 }
-export const audit = { P, extras: [LEAF, DEEP, STRAW, FRESH], hero: ({ pump, HY, s, H, tall }) => { const y = HY + 46 + 285 * Math.pow((Math.round(7 + 4 * tall) >> 1) / (Math.round(7 + 4 * tall) - 1), 1.5) * (H * .4 / 430); return [pump.x - 118 * s, y - 494 * s, 290 * s, 494 * s]; } };
+// a wind pump: a braced steel tower, a many-bladed wheel turned to the wind, and a tail
+function pump(c, G, t) {
+  const { P, f, tall } = G, X = lerp(13.5, 6.6, tall), Z = lerp(31, 28, tall), k = f / Z, at = (x, y, z) => P(X + x, y, -Z + z), top = 11.5, half = (y) => lerp(1.35, .16, y / top), I = ['#23394a', '#3d5866', '#6f8a8d', '#b9c6b4', '#f3ecce'];
+  const legs = [[-1, -1], [1, -1], [-1, 1], [1, 1]]; for (const [i, ink] of [[0, I[1]], [1, I[1]], [2, I[3]], [3, I[2]]]) { const [a, b] = legs[i]; F(c, ink, (q) => limb(q, [at(a * half(0), 0, b * half(0)), at(a * half(top), top, b * half(top))], .13 * k, .07 * k)); }
+  S(c, I[1], .035 * k, (q) => { for (let j = 0; j < 7; j++) { const y0 = j / 7 * top * .95, y1 = (j + 1) / 7 * top * .95; for (const b of [-1, 1]) { const p = at(-half(y0), y0, b * half(y0)), e = at(half(y1), y1, b * half(y1)), g = at(half(y0), y0, b * half(y0)), d = at(-half(y1), y1, b * half(y1)); q.moveTo(p[0], p[1]); q.lineTo(e[0], e[1]); q.moveTo(g[0], g[1]); q.lineTo(d[0], d[1]); q.moveTo(d[0], d[1]); q.lineTo(e[0], e[1]); } } });
+  F(c, I[2], (q) => { const a = at(-.55, top - .5, .4), b = at(.55, top - .5, .4); q.rect(a[0], a[1], b[0] - a[0], .1 * k); });
+  const x0 = at(0, 0, 0)[0], turn = blown(x0, t) * 1.25, yaw = .72 + .1 * (lean(x0, t, .7, .3) - .6), R = 2.15, hub = [-.55 * Math.sin(yaw), top + .35, .55 * Math.cos(yaw)], ring = (a, r, d = 0) => at(hub[0] + Math.cos(a) * r * Math.cos(yaw) - d * Math.sin(yaw), hub[1] + Math.sin(a) * r, hub[2] + Math.cos(a) * r * Math.sin(yaw) + d * Math.cos(yaw));
+  // tail first, behind; then the wheel: each blade is pitched, so it lightens and darkens as it comes round
+  { const v = (d, y) => at(hub[0] + d * Math.sin(yaw), hub[1] + y, hub[2] - d * Math.cos(yaw)); F(c, I[1], (q) => limb(q, [v(0, 0), v(2.6, .05)], .09 * k, .06 * k)); F(c, '#c25241', (q) => poly(q, [v(2.1, -.15), v(3.5, -.62), v(3.75, 0), v(3.5, .72), v(2.1, .25)])); F(c, '#e9a06c', (q) => { const a = v(2.3, .1), b = v(3.6, .4), e = v(2.4, -.05), g = v(3.6, 0); slit(q, a[0], a[1], b[0], b[1], .06 * k); slit(q, e[0], e[1], g[0], g[1], .04 * k); }); }
+  const B = []; for (let i = 0; i < 18; i++) { const a = turn + i / 18 * TAU; B.push({ p: [ring(a - .06, .75, -.06), ring(a + .07, .75, .06), ring(a + .125, R, .1), ring(a - .125, R, -.1)], tone: .52 - .4 * Math.cos(a + .8) }); } S(c, I[1], .04 * k, (q) => { for (const r of [.78, 1.7]) for (let j = 0; j <= 30; j++) { const p = ring(j / 30 * TAU, r); j ? q.lineTo(p[0], p[1]) : q.moveTo(p[0], p[1]); } for (let i = 0; i < 6; i++) { const p = ring(turn + i / 6 * TAU, 1.7), h = ring(0, 0); q.moveTo(h[0], h[1]); q.lineTo(p[0], p[1]); } }); print(c, I, sorted(I, B), (q, b) => poly(q, b.p)); F(c, I[0], (q) => { const h = ring(0, 0); circle(q, h[0], h[1], .16 * k); });
+  { const y = 3 + .5 * Math.sin(turn / 3), a = at(0, top, 0), b = at(0, y, 0); S(c, I[0], .04 * k, (q) => { q.moveTo(a[0], a[1]); q.lineTo(b[0], b[1]); }); }
+}
+export const paint = settled((c, p, t, G) => {
+  const { W, H, cy, near, tall, cx } = G; lay(c, plate(c, G, 'back', (q) => backdrop(q, G)));
+  pump(c, G, t); // its feet stand among the flowers, which are cut again over them
+  lay(c, plate(c, G, 'skirt', (q) => { const x = G.P(lerp(13.5, 6.6, tall), 0, -lerp(31, 28, tall)), k = G.f / lerp(31, 28, tall); const L = G.far.filter((e) => Math.abs(e.x - x[0]) < 2.4 * k && e.z < lerp(30, 27, tall)); for (const e of L) { const h = []; F(q, LEAF[1], (z) => cut(z, e.x, e.y - e.k * .8, 1.5, e.k * 1.5, e.k * .3)); for (let j = 0; j < 9; j++) { const a = j / 9 * TAU + e.id, R = e.r * e.k * 1.7; h.push({ x: e.x + Math.cos(a) * R * .55, y: e.y - e.h * e.k + Math.sin(a) * R * .5, a, l: R, w: R * .3, tone: .57 + .3 * (Math.cos(a) * SUN[0] + Math.sin(a) * SUN[1]) }); } print(q, GOLD, sorted(GOLD, h), (z, v) => cut(z, v.x, v.y, v.a, v.l, v.w)); F(q, SEED[1], (z) => circle(z, e.x, e.y - e.h * e.k, e.r * e.k * .8)); } }));
+  // the shine that runs over a field when a gust bends it: heads tip and show their pale side
+  F(c, GOLD[5], (q) => { for (const e of G.far) { if (e.k > 150 || e.k < 20) continue; const g = wind(e.x * 1.6, t - (e.z - 9) * .07); if (g > .98) { const s = smooth((g - .98) * 3); cut(q, e.x - e.r * e.k * .5, e.y - e.h * e.k - e.r * e.k * .9, -.5, e.r * e.k * 2 * s, e.k * .05 * s); } } });
+  // swallows: quick beats, then a glide on set wings, banking into each turn
+  for (let i = 0; i < 6; i++) { const T = t * (.42 + .1 * hash(i, 2)) + i * 2.1, ax = W * (.2 + .1 * hash(i, 3)), ay = 90 + 60 * hash(i, 4), at = (v) => [W * .46 + ax * Math.sin(v) + 60 * Math.sin(v * 2.3 + i), cy * .56 + i * 22 + ay * Math.sin(v * 1.62 + i)], a = at(T), b = at(T + .05), d = [b[0] - a[0], b[1] - a[1]], an = Math.atan2(d[1], d[0]), flap = smooth(Math.sin(t * 1.3 + i * 2) * 2 + .4) * Math.sin(t * 16 + i), z = 1 + .5 * hash(i, 5), bank = clamp(Math.cos(T) * .6, -1, 1); c.save(); c.translate(a[0], a[1]); c.rotate(an); c.scale(z, z * (d[0] < 0 ? -1 : 1)); F(c, '#14404f', (q) => { cut(q, 0, 0, 0, 22, 4.4); for (const s of [-1, 1]) { const y = (-13 * (.55 + .45 * flap)) * (s > 0 ? 1 : .55 - bank * .4) * s; q.moveTo(5, 0); q.quadraticCurveTo(3, y * .7, -9, y); q.quadraticCurveTo(-3, y * .45, -3, 0); } poly(q, [[-9, 0], [-20, -3.5], [-12, 0], [-20, 3.5]]); }); F(c, '#f2e6c4', (q) => cut(q, 1, 1.4, 0, 12, 1.6)); c.restore(); }
+  for (const e of near) plant(c, e, t);
+  // bees: they hang by a flower, then go to the next
+  for (let i = 0; i < 7; i++) { const L = near.filter((e) => e.z < 6), n = L.length, v = t / 5 + hash(i, 8), id = Math.floor(v), u = smooth((v - id) * 3.2), a = L[Math.floor(hash(i, id) * n)], b = L[Math.floor(hash(i, id + 1) * n)], pos = (e) => [e.x + (lean(e.x, t - .12, 1.9, .16) - .35) * .13 * e.h * e.k, e.y - e.h * e.k]; if (!a || !b) continue; const A = pos(a), B = pos(b), x = lerp(A[0], B[0], u) + 16 * Math.sin(t * 3 + i), y = lerp(A[1], B[1], u) - 26 - 70 * Math.sin(Math.PI * u) + 9 * Math.sin(t * 4.4 + i), w = Math.sin(t * 90 + i); F(c, '#e9efdc', (q) => { oval(q, x - 1, y - 5, 5, 2 + 1.5 * Math.abs(w), -.7); oval(q, x + 2, y - 5, 5, 2 + 1.5 * Math.abs(w), .3); }); F(c, SEED[0], (q) => oval(q, x, y, 6, 3.8)); F(c, GOLD[3], (q) => { q.rect(x - 2.6, y - 3.4, 1.9, 6.8); q.rect(x + .9, y - 3.3, 1.9, 6.6); }); }
+});
