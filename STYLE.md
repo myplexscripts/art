@@ -34,7 +34,7 @@ Defaults for anything the request leaves out:
 | Palette | Follow the palette order in section 4 |
 | Framing | Open landscape |
 | Orb (moon or sun) | One, upper left or upper middle, never dead centre |
-| Near silhouette | Plants native to the place, on one or both sides. Rocks where nothing grows |
+| Near silhouette | Plants native to the place, on one or both sides. Rocks where nothing grows, street furniture in a city |
 | Title | The place or subject from the request, in its own words |
 | Seeds | `seedOf(title)`, plus a small number for each separate use |
 
@@ -86,9 +86,9 @@ Work in **design units**: the short side is about 1080 and the long side follows
 
 **Choose with this list. Stop at the first line that fits.** Time and weather come before place.
 
-1. Underwater: `deepWater`. In space or on a moon: `space`. On Mars or an alien desert: `redPlanet`.
+1. Underwater: `deepWater`. Water seen from above the surface is not underwater: a pond is a garden, and a lake or sea goes by its time of day. In space or on a moon: `space`. On Mars or an alien desert: `redPlanet`.
 2. Snow or ice, any time: `snowDusk`.
-3. Fog or mist that hides the distance: `fogGrey`. Slight haze does not count.
+3. Fog or mist that hides the distance: `fogGrey`. Slight haze does not count. If sunrise, sunset or night is also named, use the palette for that time instead and draw the mist in its cloud inks.
 4. Rain: by day `fogGrey`; at night, or with no time given, line 8.
 5. Sunset, anywhere: `amberDawn`.
 6. Sunrise, dawn or early morning: `peachDawn`. On savanna: `amberDawn`.
@@ -131,23 +131,28 @@ Four inks are shared by every palette: **cream** `#f2e5c3`, **gold** `#f0bd4d`, 
 - Build from plain geometry: circles, straight-edged polygons, pills (bars with round ends) and smooth curves.
 - **Edges are hard.** A shape ends where the next colour begins.
 - **Lines are objects**, not outlines: ropes, wires, rails, masts, stems. Solid ink, round ends, 2–6 units wide, up to 12 for a heavy beam. A roof ridge or a bubble's ring is an object. A line that follows the whole edge of a filled shape is an outline, and is banned.
-- **Shading** is at most one second flat tone, on the side away from the light. No third tone. Markings such as spots, stripes and rivets are detail, not shading.
+- **Shading** is at most one second flat tone, on the side away from the light. No third tone. On anything round, the edge of the shade is a curve that follows the form, never a straight cut. Draw it with `inside`, so it cannot spill out. Markings such as spots, stripes and rivets are detail, not shading.
 
 | Thing | Always drawn as |
 | --- | --- |
 | Moon or sun | One flat disc in the palette's `orb` ink, radius 60–115 (180 for a huge sun) |
+| Crescent moon | `crescent`, for a quiet night where the moon is not the main light |
 | Its glow | Three concentric flat discs, radii about 720, 480 and 260, stepping from `sky` towards a lighter ink. For a huge sun use 900, 620 and 380 |
+| Glow in banded palettes | None. The bands do that job, so leave the rings out |
 | Earth or a planet | A solid disc, radius 100–260, with two or three flat land or band shapes and one curved night side. The rings go round it |
 | Sky without rings | Three or four flat horizontal bands |
 | Clouds | Horizontal pills, 180–480 long and 12–30 thick, in pairs, one step lighter or darker than what is behind. For rain or storm, up to 1100 by 85 |
 | Fog | Larger pills, up to 1200 by 115, in three pale tones, in front of and behind the hero. Never hides more than a quarter of the hero, or the place where it meets the ground |
-| Stars | Four-pointed, 4–10 across, 150 or so, thinner near the orb. None in rain, fog, daylight or at sunset |
+| Mist in valleys | `mist`: a low bank of several overlapping pills of different lengths, lying where two hills meet, partly behind the nearer hill. Never one lone pill |
+| Stars | Four-pointed, 4–10 across, 150 or so, thinner near the orb. None in rain, snow, fog, daylight or at sunset |
 | Rain | Pale slanted lines over the whole scene, plus `ripples` on water. At night the moon still shows, partly behind storm cloud |
 | Flat-topped trees | A wide flat oval canopy on a forked trunk |
 | Mountains | One polygon with a jagged top; optional lit cap as a second flat shape |
 | Hills | One smooth noise curve per layer |
 | Pines | 3–6 stacked triangles in one ink |
 | Round trees, bushes | Overlapping solid circles on a short trunk, one ink |
+| Buildings | A block with one shaded side face, a cornice line and rows of windows. The street is two or three flat bands with a kerb line |
+| Balloons, airships, domes | One outline, 5–9 gores or stripes that follow its curve, a band or trim, and what hangs beneath: ropes, basket, a person or sandbags |
 | Mesas | A flat-topped block on sloping skirts |
 | Cacti | Upright bars with round tops and one or two bent arms |
 | Water | 7–11 stacked wavy bands alternating three inks, with short cream dashes along the crests |
@@ -171,23 +176,27 @@ Four inks are shared by every palette: **cream** `#f2e5c3`, **gold** `#f0bd4d`, 
 
 This is where scenes differ most, so build every creature the same way.
 
-1. **Profile, facing into the empty side** of the picture. Overhead scenes are the exception.
+1. **Profile, facing into the empty side** of the picture. Exceptions: overhead scenes, and two figures dealing with each other, who face each other.
 2. **Body first:** one `blob`, a smooth closed curve through 8–14 points. Get the outline right before adding anything.
 3. **Limbs, tails, necks and tentacles:** `limb`, a tapered tube, 1.5–3 times wider at the body than the tip. Bend legs with `joint`.
 4. **Two inks:** a main tone and one shade. The far-side limbs use the shade and are drawn before the body. Belly and back share the main tone.
 5. **Proportions:** a standing adult is 4–5 heads tall and about 200–260 units high as a hero; seated, about two thirds of that. Animals keep their real proportions. Young are about half the adult's height, with a larger head. Exaggerate what identifies the subject, such as a mane, beard, trunk or hat, by about 20%.
-6. **Faces:** people have a nose, beard or brow line in profile, with no eyes or mouth. Animals may have one small solid eye. Never add an expression beyond a heavy eyelid.
+6. **Faces:** people have a nose, beard or brow line in profile, with no eyes or mouth. Animals may have one small solid eye. Never add an expression beyond a heavy eyelid. A sleeping animal has one short curved line for the eye. Whiskers are up to three thin cream lines.
 7. **People's skin** comes from `SKIN`. Choose what suits the request or place.
-8. **Detail:** 5–12 parts on an animal, 8–20 on a clothed person. No fur strands, muscle lines or folds beyond two.
-9. **Something always touches the ground.** Add one flat darker pill as a contact shadow, about 10 units thick and as wide as the full stride.
-10. **Legs that walk:** place the foot with `step`, then the knee with `joint`. The two bones together are only 3–6% longer than the hip-to-ankle distance when standing, or the leg over-bends. Facing right, `bend` -1 points a knee forwards. Four-legged walkers use offsets 0, .25, .5 and .75; two-legged ones 0 and .5. `limb` ends are round, so stop at the ankle and add a flat foot.
-11. **Count it:** legs, arms, tentacles, wheels. Then check the outline alone still names the animal.
+8. **Markings:** stripes, patches, a pale muzzle or paws may use one more ink besides the two tones. Draw them with `inside`.
+9. **Resting animals:** one low rounded body. Separate the head from it with a curve of the shade ink. Breathing raises the back 2–4 units over 4–6 seconds.
+10. **Detail:** 5–12 parts on an animal, 8–20 on a clothed person. No fur strands, muscle lines or folds beyond two.
+11. **Something always touches the ground.** Add one flat darker pill as a contact shadow, about 10 units thick and as wide as the full stride.
+12. **Legs that walk:** place the foot with `step`, then the knee with `joint`. The two bones together are only 3–6% longer than the hip-to-ankle distance when standing, or the leg over-bends. Facing right, `bend` -1 points a knee forwards. Four-legged walkers use offsets 0, .25, .5 and .75; two-legged ones 0 and .5. `limb` ends are round, so stop at the ankle and add a flat foot.
+13. **Count it:** legs, arms, tentacles, wheels. Then check the outline alone still names the animal.
 
 ## 6. Detail
 
 Detail is **placed, not spread**. A building, vehicle or machine as hero gets 15–40 small parts such as windows, rungs, rivets and stripes. Creatures get fewer; see section 5. Each supporting object gets 3–10. Everything else gets none.
 
 Each part should explain how the thing works or show that someone is there: a lit window, a chimney, a mooring rope. No decoration, and no lettering.
+
+**Calm is not empty.** Every original has at least 4% of its picture as drawn edges in landscape, and most have about 7%. If the audit says a scene is too sparse, do not scatter filler. First finish the hero, then give each supporting object its 3–10 parts, then add one more depth layer, such as a second ridge, a treeline or a far village.
 
 ## 7. Motion
 
@@ -205,18 +214,19 @@ Rules:
 - Rhythms use slightly unmatched speeds (`osc`), so the scene never visibly repeats.
 - Layers drift sideways up to 27 units, nearer ones further. Far 0.05–0.15, middle 0.2–0.5, near 0.8–1. The sky stays almost still. Scrolling scenes do not drift.
 - Draw 90 units past each side so the drift never shows an edge.
+- Nothing pops. Everything enters and leaves off-screen or behind something, or grows from nothing and shrinks to nothing. Loops such as smoke, bubbles, dust and walk cycles must join up exactly: the last frame meets the first.
 - Nothing flashes, zooms or cuts. The camera never moves otherwise, except in travelling and overhead scenes.
 - Walking and running are allowed. One full stride takes 1.1–1.6 seconds, and the body rises and falls by no more than 3% of its height.
 
 ## 8. Framings
 
 - **Open landscape:** the default. All five layers.
-- **Through a window:** the room is a dark border, 60 at the sides and 150 or more at the sill. The view behind uses the full recipe in its own palette. Add a curtain on one side and one or two objects on the sill. Room inks: `ROOM` in the kit.
+- **Through a window:** the room is a dark border, 60 at the sides and 150 or more at the sill. The view behind uses the full recipe in its own palette. Add a curtain on one side and one or two objects on the sill. `windowRoom` draws all of this in the `ROOM` inks: call it after the view and before the objects on the sill. The room, sill and hero drift together at .2 at most. When the request names both an indoor subject and the weather outside, the subject is the hero on the sill and the view keeps its full recipe.
 - **Object on a ledge:** as above, but the object is the hero, 0.25–0.4 of the height, and the view is simplified to sky, orb and one skyline.
 - **Underwater:** sky bands become water bands, light at the top and dark below, with hard-edged light shafts from the surface. The seabed is the "horizon", at 0.72–0.85 of the height. Use `sea`, `bubbles` and `fish` from the kit. The sun becomes a flat oval patch at the surface. Kelp and rock replace the plants. There are no stars, clouds or rings.
 - **Space:** near-black sky, dim rings, one large body, a lit horizon of ground or limb.
 - **Travelling:** for anything that walks, runs, drives or sails across the scene. The hero holds its place and the land scrolls the other way. The ground under the feet moves at exactly walking speed, which `step` gives you, so feet never slide. Other layers move at a share of that: far 0.03, middle 0.2, just behind 0.6, near 1.3. Near plants stay **below** the hero's feet, since tall ones would sweep across it. Use `passing` for repeated objects.
-- **Overhead:** for one animal, boat or traveller seen from directly above. No horizon, sky, orb or stars. The whole picture is one ground or water ink, broken by one or two large curved areas in neighbouring inks. The hero is 0.25–0.4 of the width near the middle, seen exactly from above, and holds its place while the ground scrolls past at 20–60 units a second. Its shadow is one solid darker shape, offset the same way for everything. Scatter a few small things such as stones, leaves or lily pads towards the edges, and keep the path ahead of the hero clear.
+- **Overhead:** for one animal, boat or traveller seen from directly above. No horizon, sky, orb or stars. The whole picture is one ground or water ink, broken by one or two large curved areas in neighbouring inks. The hero is 0.25–0.4 of the width near the middle, or up to 0.5 in portrait, seen exactly from above, and holds its place while the ground scrolls past at 20–60 units a second. Section 3's horizon, five layers and near silhouette do not apply. The layers are bed, things on the bed, hero, surface, and an occasional flyer. The hero has both eyes and matched fins or limbs on each side, and points up or up and sideways. A swimmer bends in one slow wave that grows towards the tail. Use `lilyPad` and `rings` from the kit, and set `overhead: true` in the scene. Every shadow is one solid darker shape in the same direction, further away for things that fly. Scatter a few small things such as stones, leaves or lily pads towards the edges, and keep the path ahead of the hero clear.
 
 ## 9. The kit
 
@@ -229,8 +239,8 @@ Open it in a browser to play it. Options, which can be combined with `&`:
 | `?t=40` | Holds one moment |
 | `?scale=2` | Sharper still |
 | `?clean` | Hides the paper grain, for comparing with the reference sheet |
-| `?audit` | Runs the automatic check |
-| `?sheet` | One page with several moments, portrait, a close-up of the hero, thumbnails and greyscale copies. **Look at this before delivering** |
+| `?audit` | Runs the automatic check. Takes about 10 seconds |
+| `?sheet` | One page with several moments, portrait and square views, a close-up of the hero, thumbnails and greyscale copies. **Look at this before delivering** |
 | `?events` | Plays the occasional events non-stop so you can see them |
 
 Write your own shapes only for what the helpers do not cover, and build them from the same primitives. `clip()` is fine.
@@ -245,7 +255,7 @@ Write your own shapes only for what the helpers do not cover, and build them fro
 html,body{margin:0;height:100%;overflow:hidden;background:#0a1530}
 canvas,#grain{position:fixed;inset:0;width:100%;height:100%;display:block}
 #grain{pointer-events:none}
-#sheet{position:fixed;inset:0;overflow:auto;background:#f2e5c3;display:flex;flex-wrap:wrap;gap:10px;padding:10px;align-content:flex-start;align-items:flex-start}#sheet canvas{position:static;width:auto;height:auto}
+#sheet{position:relative;min-height:100vh;background:#f2e5c3;display:flex;flex-wrap:wrap;gap:10px;padding:10px;align-content:flex-start;align-items:flex-start}#sheet canvas{position:static;width:auto;height:auto}
 #report{position:fixed;inset:0;margin:0;padding:16px;overflow:auto;background:#f2e5c3;color:#0a1530;font:14px/1.5 monospace;white-space:pre-wrap}
 </style>
 <canvas id="art"></canvas><div id="grain"></div>
@@ -301,6 +311,8 @@ const oval = (c, x, y, rx, ry) => { c.moveTo(x + rx, y); c.ellipse(x, y, rx, ry,
 const pill = (c, x, y, w, h) => { c.moveTo(x + h / 2, y); c.roundRect(x, y, w, h, h / 2); };
 const star4 = (c, x, y, r) => { const k = r * .28; poly(c, [[x, y - r], [x + k, y - k], [x + r, y], [x + k, y + k], [x, y + r], [x - k, y + k], [x - r, y], [x - k, y - k]]); };
 const pine = (c, x, y, h, w, lean = 0, tiers = 5) => { c.rect(x - w * .06, y - h * .2, w * .12, h * .2 + 4); for (let i = 0; i < tiers; i++) { const a = i / tiers, b = Math.min(1, (i + 1.55) / tiers), y0 = y - h * (.14 + .86 * a), hw = w / 2 * (1 - a * .78); poly(c, [[x + lean * a * a - hw, y0], [x + lean * a * a + hw, y0], [x + lean * b * b, y - h * Math.min(1, .14 + .86 * b)]]); } };
+// draw only inside a shape: inside(c, (q) => blob(q, body), () => F(c, shade, ...))
+const inside = (c, shape, draw) => { c.save(); c.beginPath(); shape(c); c.clip(); draw(); c.restore(); };
 // a smooth closed shape through the points: bodies, heads, rocks, leaves
 const blob = (c, list) => { let area = 0; list.forEach((a, i) => { const b = list[(i + 1) % list.length]; area += a[0] * b[1] - b[0] * a[1]; }); const pts = area < 0 ? [...list].reverse() : list, n = pts.length, q = (i) => pts[(i + n) % n]; c.moveTo(...q(0)); for (let i = 0; i < n; i++) { const [a, b, d, e] = [q(i - 1), q(i), q(i + 1), q(i + 2)]; c.bezierCurveTo(b[0] + (d[0] - a[0]) / 6, b[1] + (d[1] - a[1]) / 6, d[0] - (e[0] - b[0]) / 6, d[1] - (e[1] - b[1]) / 6, d[0], d[1]); } c.closePath(); };
 // a smooth tapered tube through the points, w0 wide at the start and w1 at the end: legs, arms, tails, necks, tentacles
@@ -334,7 +346,8 @@ function stars(c, W, HY, p, seed, x, y, clear = 160, n = 150) {
   F(c, C.cream, (q) => { for (const [sx, sy, s, k, ph] of list) if (Math.hypot(sx - x, sy - y) > clear) star4(q, sx, sy, s * (.75 + .25 * osc(p, k, ph))); });
 }
 // repeated objects going past. d is the distance travelled; draw(x, i) gets each one in view.
-const passing = (d, W, gap, pad, draw) => { for (let i = Math.floor((d - pad) / gap); i * gap < d + W + pad; i++) draw((i + .6 * hash(i, 77)) * gap - d, i); };
+// jitter 0 spaces them evenly; use a small value for wide objects, so they never collide.
+const passing = (d, W, gap, pad, draw, jitter = .6) => { for (let i = Math.floor((d - pad) / gap); i * gap < d + W + pad; i++) draw((i + jitter * hash(i, 77)) * gap - d, i); };
 const bird = (c, ink, x, y, s, t) => S(c, ink, 3 * s, (q) => { const f = 5 * s * Math.sin(t * 2.4); q.moveTo(x - 13 * s, y - f); q.quadraticCurveTo(x - 5 * s, y - 5 * s, x, y); q.quadraticCurveTo(x + 5 * s, y - 5 * s, x + 13 * s, y - f); });
 const halo = (c, P, x, y, r) => (P.halo ?? HALO).forEach((ink, i) => F(c, ink, (q) => circle(q, x, y, r * (i ? .58 : 1))));
 const orb = (c, P, x, y, r) => F(c, P.orb, (q) => circle(q, x, y, r));
@@ -363,26 +376,48 @@ function sea(c, P, W, H, bed, p, x) {
   });
   F(c, C.cream, (q) => oval(q, x, 0, 200, 26)); F(c, C.gold, (q) => oval(q, x, 0, 110, 14));
 }
-const bubbles = (c, W, bed, t, n = 22) => S(c, C.cream, 2.5, (q) => { for (let i = 0; i < n; i++) circle(q, hash(i, 1) * W + 8 * Math.sin(t + i), bed * (1 - frac(hash(i, 2) + t * (.025 + .02 * hash(i, 3)))), 3 + 6 * hash(i, 4)); });
+const bubbles = (c, W, bed, t, n = 22) => S(c, C.cream, 2.5, (q) => { for (let i = 0; i < n; i++) { const u = frac(hash(i, 2) + t * (.025 + .02 * hash(i, 3))); circle(q, hash(i, 1) * W + 8 * Math.sin(t + i), 20 + bed - (bed + 40) * u, (3 + 6 * hash(i, 4)) * clamp(u * 15)); } });
 // a light's broken reflection, straight under it
 const glints = (c, x, y0, y1, p, ink = C.gold, size = 1, n = 13) => F(c, ink, (q) => { for (let k = 0; k < n; k++) { const u = k / n, on = .5 + .5 * osc(p, 5 + k % 5, hash(k, 9)), w = (24 + 110 * u) * size * (.5 + .7 * hash(k, 40)) * (.55 + .7 * on); pill(q, x + (hash(k, 80) - .5) * 60 * u * size - w / 2 + 4 * osc(p, 3, hash(k, 9)), lerp(y0, y1, u), w, 8 * size); } });
 // d is the distance travelled, for scrolling scenes. Scroll land the same way: land(q, W, H, (x) => top(x + d)).
 const grass = (c, ink, x0, x1, top, p, seed, h = 70, gap = 14, d = 0) => F(c, ink, (q) => { for (let i = Math.floor(d / gap); i * gap < x1 - x0 + d; i++) { const x = x0 + (i + hash(i, seed)) * gap - d, y = top(x) + 6, g = h * (.4 + .8 * hash(i, seed + 1)), s = g * (.4 * (hash(i, seed + 2) - .5) + .12 * osc(p, 5, hash(i, seed + 3) * .3)); q.moveTo(x - 3.5, y); q.quadraticCurveTo(x - 3 + s * .2, y - g * .6, x + s, y - g); q.quadraticCurveTo(x + 3 + s * .2, y - g * .6, x + 3.5, y); q.closePath(); } });
 // puffs that rise from (x, y), drift, swell and shrink away
-const smoke = (c, ink, x, y, t, size = 1, wind = 8) => F(c, ink, (q) => { const dt = .8, life = 9, n = Math.floor(t / dt); for (let k = 12; k >= 0; k--) { const id = n - k, a = t - id * dt; if (a < life) circle(q, x + (wind * a + 20 * Math.sin(a * .7 + id * .9) * Math.min(1, a / 3)) * size, y - (46 * a - 1.5 * a * a) * size, Math.max(.5, (7 + 8 * Math.sqrt(a) + 9 * hash(id, 1)) * (1 - Math.pow(a / life, 3)) * size)); } });
+const smoke = (c, ink, x, y, t, size = 1, wind = 8) => F(c, ink, (q) => { const dt = .8, life = 9, n = Math.floor(t / dt); for (let k = 12; k >= 0; k--) { const id = n - k, a = t - id * dt; if (a < life) circle(q, x + (wind * a + 20 * Math.sin(a * .7 + id * .9) * Math.min(1, a / 3)) * size, y - (46 * a - 1.5 * a * a) * size, Math.max(.5, clamp(a / .8) * (7 + 8 * Math.sqrt(a) + 9 * hash(id, 1)) * (1 - Math.pow(a / life, 3)) * size)); } });
+// a bank of mist around height y; inks from pale to paler, usually P.cloud
+function mist(c, W, y, t, inks, size = 1, seed = 0) {
+  inks.slice(0, 3).forEach((ink, j) => F(c, ink, (q) => { for (let i = 0; i < 4; i++) { const w = (320 + 620 * hash(i, seed + j)) * size, h = (24 + 20 * hash(i, seed + j + 9)) * size, span = W + 1100 * size; pill(q, frac(i / 4 + .2 * hash(j, seed) + t * (3 + 2 * j) / span) * span - w - 60, y + (j * 20 + (i % 2) * 14) * size, w, h); } }));
+}
+// a room round a window. box is the glass: { x, y, w, h }. curtain is 'left', 'right' or null.
+function windowRoom(c, W, H, box, p, { cols = 2, rows = 2, curtain = 'right' } = {}) {
+  const { x, y, w, h } = box, b = y + h, R = (ink, ...a) => F(c, ink, (q) => q.rect(...a));
+  R(ROOM.wall, -90, -90, W + 180, y + 90); R(ROOM.wall, -90, -90, x + 90, H + 180); R(ROOM.wall, x + w, -90, W - x - w + 90, H + 180); R(ROOM.wall, -90, b, W + 180, H - b + 90);
+  R(ROOM.wood, x - 16, y - 16, w + 32, 16); R(ROOM.wood, x - 16, y, 16, h); R(ROOM.wood, x + w, y, 16, h);
+  for (let i = 1; i < cols; i++) R(ROOM.wood, x + w * i / cols - 6, y, 12, h); for (let i = 1; i < rows; i++) R(ROOM.wood, x, y + h * i / rows - 6, w, 12);
+  R(ROOM.woodLight, -90, b, W + 180, 46); R(ROOM.wood, -90, b + 46, W + 180, 16);
+  for (let i = -1; i * 300 < W + 300; i++) if (H - b > 190) R(ROOM.wood, i * 300 + 30, b + 110, 240, H - b);
+  if (!curtain) return;
+  const d = curtain === 'left' ? 1 : -1, e = curtain === 'left' ? x - 60 : x + w + 60, cw = Math.min(300, w * .28), tie = lerp(y, b, .7), sway = 8 * osc(p, 5);
+  const strip = (q, u0, u1) => { const X = (u, a) => e + d * u * a; q.moveTo(X(u0, cw), y - 30); q.bezierCurveTo(X(u0, cw), lerp(y, tie, .6), X(u0, cw * .5), lerp(y, tie, .85), X(u0, cw * .4), tie); q.bezierCurveTo(X(u0, cw * .5), lerp(tie, b, .4), X(u0, cw * .62 + sway), lerp(tie, b, .7), X(u0, cw * .62 + sway), b); q.lineTo(X(u1, cw * .62 + sway), b); q.bezierCurveTo(X(u1, cw * .62 + sway), lerp(tie, b, .7), X(u1, cw * .5), lerp(tie, b, .4), X(u1, cw * .4), tie); q.bezierCurveTo(X(u1, cw * .5), lerp(y, tie, .85), X(u1, cw), lerp(y, tie, .6), X(u1, cw), y - 30); q.closePath(); };
+  F(c, ROOM.curtain, (q) => strip(q, 0, 1)); for (const u of [.16, .42, .7]) F(c, ROOM.fold, (q) => strip(q, u, u + .09));
+  F(c, C.rust, (q) => pill(q, Math.min(e, e + d * cw * .44), tie - 8, cw * .44, 16)); R(ROOM.woodLight, -90, y - 44, W + 180, 14);
+}
+// overhead: a lily pad with its notch at angle a, and round rings where something touched the water (u from 0 to 1)
+const lilyPad = (c, ink, vein, x, y, r, a = 0) => { F(c, ink, (q) => { q.moveTo(x, y); q.arc(x, y, r, a + .22, a + TAU - .22); q.closePath(); }); S(c, vein, 2.5, (q) => { for (let i = 1; i < 9; i++) { const b = a + i * TAU / 9; q.moveTo(x + .15 * r * Math.cos(b), y + .15 * r * Math.sin(b)); q.lineTo(x + .8 * r * Math.cos(b), y + .8 * r * Math.sin(b)); } }); };
+const rings = (c, ink, x, y, r, u) => { for (const v of [u, u - .25]) if (v > 0 && v < 1) S(c, ink, 3 * (1 - v) + .01, (q) => circle(q, x, y, r * v)); };
 // falling snow, in three sizes
-const snow = (c, W, H, t, ink = C.cream, n = 220) => F(c, ink, (q) => { for (let i = 0; i < n; i++) { const d = i % 3, v = [26, 52, 100][d] * (.8 + .4 * hash(i, 2)); circle(q, frac(hash(i) + t * v * .5 / (W + 80) + .01 * Math.sin(t * .4 + i)) * (W + 80) - 40, frac(hash(i, 1) + t * v / (H + 80)) * (H + 80) - 40, [1.9, 3.4, 6][d] * (.8 + .4 * hash(i, 3))); } });
+const snow = (c, W, H, t, ink = C.cream, n = Math.round(W * H / 8500)) => F(c, ink, (q) => { for (let i = 0; i < n; i++) { const d = i % 3, v = [26, 52, 100][d] * (.8 + .4 * hash(i, 2)); circle(q, frac(hash(i) + t * v * .5 / (W + 80) + .01 * Math.sin(t * .4 + i)) * (W + 80) - 40, frac(hash(i, 1) + t * v / (H + 80)) * (H + 80) - 40, [1.9, 3.4, 6][d] * (.8 + .4 * hash(i, 3))); } });
 // rain: slanted lines that fall along their own slant. Use a pale palette ink such as the lightest ring or cloud.
 // Call it twice with different seeds for rain behind and in front of the hero.
 const rain = (c, W, H, t, ink, n = Math.round(W * H / 10000), seed = 0) => S(c, ink, 2.5, (q) => { for (let i = 0; i < n; i++) { const v = 760 + 420 * hash(i, seed + 2), l = 26 + 30 * hash(i, seed + 3), x = frac(hash(i, seed) - .2 * v * t / (W + 120)) * (W + 120) - 60, y = frac(hash(i, seed + 1) + v * t / (H + 120)) * (H + 120) - 60; q.moveTo(x, y); q.lineTo(x - l * .2, y + l); } });
 // rings where drops land on water, between y0 and y1
-const ripples = (c, W, y0, y1, t, ink, n = 26) => S(c, ink, 2, (q) => { for (let i = 0; i < n; i++) { const v = t / 1.6 + hash(i, 5), k = Math.floor(v), u = v - k, y = y0 + (y1 - y0) * hash(i, k + 60), r = (5 + 20 * u) * (.5 + .7 * (y - y0) / (y1 - y0)); if (u < .75) oval(q, hash(i, k + 90) * W, y, r, r * .3); } });
+const ripples = (c, W, y0, y1, t, ink, n = 26) => { for (let i = 0; i < n; i++) { const v = t / 1.6 + hash(i, 5), k = Math.floor(v), u = (v - k) / .75, y = y0 + (y1 - y0) * hash(i, k + 60), r = 20 * u * (.5 + .7 * (y - y0) / (y1 - y0)); if (u < 1) S(c, ink, 2.5 * (1 - u) + .01, (q) => oval(q, hash(i, k + 90) * W, y, r, r * .3)); } };
 // an occasional event: calls draw(u, r) with u running 0 to 1 when this slot has one. r() gives its random choices.
 const showEvents = new URLSearchParams(location.search).has('events');
 function sometimes(t, slot, length, chance, seed, draw) { const n = Math.floor(t / slot), r = mulberry(n * 7919 + seed), go = r() < chance || showEvents, wait = r() * (slot - length), u = showEvents ? frac(t / length + .5) : (t - n * slot - wait) / length; if (go && u >= 0 && u <= 1) draw(u, r); }
 const meteor = (c, W, HY, t, seed) => sometimes(t, 14, .9, .55, seed, (u, r) => { const x = W * (.1 + .8 * r()), y = HY * (.05 + .3 * r()), d = r() < .5 ? -1 : 1, h = 420 * u, b = Math.max(0, h - 170 * Math.sin(Math.PI * u)); F(c, C.cream, (q) => poly(q, [[x + d * b * .85, y + b * .5], [x + d * h * .85 - 2, y + h * .5 + 3], [x + d * h * .85 + 2, y + h * .5 - 3]])); });
 
 // ===== SCENE: replace only this block =====
+// overhead: true tells the check that there is no horizon.
 // hero(G, t) gives the hero's box as [x, y, width, height], so the check can measure it.
 // make(W, H) lays the scene out once per screen size. paint(c, p, t, G) draws one moment: t is seconds, p is t / 30.
 const scene = (() => {
@@ -458,9 +493,22 @@ function sheet() {
   const box = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'sheet' }));
   const view = (w, h, t, grey) => { const m = Math.max(2, 1000 / w), d = Object.assign(document.createElement('canvas'), { width: w, height: h }), q = d.getContext('2d'); if (grey) d.style.filter = 'grayscale(1)'; Object.assign(art, { width: Math.round(w * m), height: Math.round(h * m) }); drawAt(ctx, layout(art.width, art.height), t); q.imageSmoothingQuality = 'high'; q.drawImage(art, 0, 0, w, h); box.append(d); };
   for (const t of [40, 40.3, 40.6, 40.9, 300]) view(560, 350, t);
-  const [x, y, w, h] = scene.hero?.(layout(1600, 1000).G, 40) ?? [0, 0, 1600, 1000], close = Object.assign(document.createElement('canvas'), { width: 560, height: Math.round(560 * h / w) });
+  const [hx, hy, hw, hh] = scene.hero?.(layout(1600, 1000).G, 40) ?? [0, 0, 1600, 1000], [x, y, w, h] = [hx - hw * .08, hy - hh * .08, hw * 1.16, hh * 1.16], close = Object.assign(document.createElement('canvas'), { width: 560, height: Math.round(560 * h / w) });
   Object.assign(art, { width: 2400, height: 1500 }); const Q = layout(2400, 1500); drawAt(ctx, Q, 40); const f = Q.k; close.getContext('2d').drawImage(art, x * f, y * f, w * f, h * f, 0, 0, close.width, close.height); box.append(close);
-  view(560, 350, 40, true); view(260, 563, 40); view(260, 563, 300); view(260, 563, 40, true); view(120, 75, 40); view(60, 130, 40);
+  view(560, 350, 40, true); view(350, 350, 40); view(260, 563, 40); view(260, 563, 300); view(260, 563, 40, true); view(120, 75, 40); view(60, 130, 40);
+}
+
+// Smooth motion shrinks to nothing as the time step shrinks; a pop does not. Each quarter second is halved until only pops are left.
+function pops() {
+  const w = 480, h = 300, out = []; Object.assign(art, { width: w, height: h }); const Q = layout(w, h);
+  const grab = (t) => { drawAt(ctx, Q, t); return new Uint32Array(ctx.getImageData(0, 0, w, h).data.buffer); };
+  const diff = (a, b) => { const g = new Uint8Array(w * h); for (let k = 0; k < g.length; k++) { const u = a[k], v = b[k]; if (u !== v && Math.abs((u & 255) - (v & 255)) + Math.abs((u >> 8 & 255) - (v >> 8 & 255)) + Math.abs((u >> 16 & 255) - (v >> 16 & 255)) > 70) g[k] = 1; } let n = 0, x = 0, y = 0; for (let k = w; k < g.length - w; k++) if (g[k] && g[k - 1] && g[k + 1] && g[k - w] && g[k + w]) { n++; x += k % w; y += k / w | 0; } return [n, x / n / w, y / n / h]; };
+  for (const [from, to] of [[40, 70], [600, 610]]) for (let t = from, start = grab(t); t < to; t += .25) {
+    let a = t, b = t + .25, A = start, B = grab(b), d = diff(A, B); start = B;
+    for (let i = 0; i < 8 && d[0] >= 6; i++) { const m = (a + b) / 2, M = grab(m), l = diff(A, M), r = diff(M, B); if (l[0] > r[0]) { b = m; B = M; d = l; } else { a = m; A = M; d = r; } }
+    if (d[0] >= 6) out.push(`at ${a.toFixed(2)} s, ${(d[1] * 100).toFixed(0)}% across and ${(d[2] * 100).toFixed(0)}% down`);
+  }
+  return out;
 }
 
 // ===== AUDIT: measures the scene against the 32 core scenes =====
@@ -469,23 +517,28 @@ function audit() {
   const all = document.scripts[0].textContent, code = all.slice(all.indexOf('// ===== SCENE:'), all.indexOf('// ===== END SCENE')), bad = code.match(/globalAlpha|Gradient|shadow(?:Blur|Color)|\.filter\s*=|globalComposite|fillText|drawImage|rgba?\(|hsla?\(|Math\.random|Date\.now|performance\.now|#fff(?:fff)?\b|#000(?:000)?\b/g);
   check(!bad, 'Forbidden drawing calls', bad ? [...new Set(bad)].join(', ') : 'none', 'none');
   const inks = new Set([...Object.values(C), ...Object.values(ROOM), ...Object.values(ACCENT).flat(), ...SKIN, ...HALO, ...scene.extras, ...JSON.stringify(scene.P).match(/#[0-9a-f]{6}/g)].map((s) => s.toLowerCase()));
+  // where two inks meet, the softened edge is a mix of both; that is not a stray ink
+  const rgb = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)), list = [...inks].map(rgb), blend = (s) => { const v = rgb(s); return list.some((m, i) => list.some((n, j) => { if (j <= i) return false; const k = [0, 1, 2].reduce((b, q) => Math.abs(m[q] - n[q]) > Math.abs(m[b] - n[b]) ? q : b, 0), f = (v[k] - n[k]) / (m[k] - n[k] || 1); return f > .05 && f < .95 && v.every((z, q) => Math.abs(z - n[q] - f * (m[q] - n[q])) < 2.5); })); };
   check(scene.extras.length <= 4, 'Extra inks', scene.extras.length, 'at most 4');
-  for (const [name, w, h] of [['landscape', 960, 600], ['portrait', 460, 996]]) {
+  for (const [name, w, h] of [['landscape', 960, 600], ['portrait', 460, 996], ['square', 700, 700]]) {
     art.width = w; art.height = h; const Q = layout(w, h), [hx, hy, hw, hh] = (scene.hero?.(Q.G, 40) ?? [NaN, NaN, NaN, NaN]).map((v, i) => v / (i % 2 ? Q.G.H ?? h / Q.k : Q.G.W ?? w / Q.k)), grab = (t) => { drawAt(ctx, Q, t); return ctx.getImageData(0, 0, w, h).data; }, N = w * h;
     const a = grab(40), again = grab(40), b = grab(41.3), count = new Map(); let same = true, moved = 0;
     for (let i = 0; i < a.length; i += 4) { const key = '#' + (a[i] << 16 | a[i + 1] << 8 | a[i + 2]).toString(16).padStart(6, '0'); count.set(key, (count.get(key) ?? 0) + 1); if (a[i] !== again[i]) same = false; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 24) moved++; }
     const share = [...count].map(([k, v]) => [k, v / N * 100]).sort((x, y) => y[1] - x[1]), sum = (l) => l.reduce((s, x) => s + x[1], 0);
-    const flat = sum(share.filter((x) => x[1] > .05)), used = share.filter((x) => x[1] > .2), near = (a, b) => [1, 3, 5].every((i) => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) <= 3), off = used.filter((x) => ![...inks].some((k) => near(k, x[0])));
+    const flat = sum(share.filter((x) => x[1] > .05)), used = share.filter((x) => x[1] > .2), near = (a, b) => [1, 3, 5].every((i) => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) <= 3), off = used.filter((x) => ![...inks].some((k) => near(k, x[0])) && !(x[1] < .8 && blend(x[0])));
+    let edges = 0; const px = new Uint32Array(a.buffer), step = (u, v) => Math.abs((u & 255) - (v & 255)) + Math.abs((u >> 8 & 255) - (v >> 8 & 255)) + Math.abs((u >> 16 & 255) - (v >> 16 & 255)) > 24; for (let i = w; i < N; i++) if (i % w && (step(px[i], px[i - 1]) || step(px[i], px[i - w]))) edges++;
+    const least = name === 'landscape' && !scene.overhead ? 4 : 3; check(edges / N * 100 >= least, `${name}, enough to look at`, (edges / N * 100).toFixed(1) + '% drawn edges', `${least}% or more`);
     check(flat >= 88, `${name}, flat colour`, flat.toFixed(1) + '%', '88% or more');
     check(used.length >= 7 && used.length <= 25, `${name}, inks in use`, used.length, '7 to 25');
     check(!off.length, `${name}, inks outside the palette`, off.map((x) => x[0]).join(', ') || 'none', 'none');
     check(share[0][1] <= 60, `${name}, largest single ink`, share[0].map((x) => +x ? x.toFixed(0) + '%' : x).join(' '), '60% or less');
     check(moved / N >= .003 && moved / N <= .3, `${name}, pixels changing in 1 s`, (moved / N * 100).toFixed(1) + '%', '0.3% to 30%');
     check(hx >= 0 && hy >= 0 && hx + hw <= 1 && hy + hh <= 1, `${name}, hero inside the frame`, [hx, hy, hx + hw, hy + hh].map((v) => v.toFixed(2)).join(' '), 'all from 0 to 1');
-    check((hh >= (name === 'portrait' ? .15 : .2) && hh <= .55) || (hw >= .3 && hw <= (name === 'portrait' ? .92 : .6)), `${name}, hero size`, `${hw.toFixed(2)} of the width, ${hh.toFixed(2)} of the height`, name === 'portrait' ? 'height .15 to .55, or width .3 to .92' : 'height .2 to .55, or width .3 to .6');
+    check((hh >= (name === 'landscape' ? .2 : .15) && hh <= .55) || (hw >= (scene.overhead ? .25 : .3) && hw <= (name === 'landscape' ? .6 : .92)), `${name}, hero size`, `${hw.toFixed(2)} of the width, ${hh.toFixed(2)} of the height`, name === 'landscape' ? 'height .2 to .55, or width .3 to .6' : 'height .15 to .55, or width .3 to .92');
     if (parseInt(scene.P.sky.slice(1, 3), 16) < 64) { const gold = sum(share.filter((x) => near(x[0], C.gold))); check(gold <= 5, `${name}, gold in a dark scene`, gold.toFixed(1) + '%', '5% or less'); }
     check(same, `${name}, same time gives same picture`, same, 'true');
   }
+  const jumps = pops(); check(!jumps.length, 'Nothing pops in, out or jumps', jumps.slice(0, 6).join('; ') || 'none', 'none');
   document.body.append(Object.assign(document.createElement('pre'), { id: 'report', textContent: scene.title + '\n\n' + out.join('\n') }));
 }
 </script>
@@ -546,6 +599,7 @@ Run `?audit` and get **PASS on every line**. **A pass does not mean the picture 
 | Hero lost against the background | Put a lighter layer, ring or band behind it, or use a lighter ink |
 | Near trees swallow a phone screen | Cap their height at about 500 units times `big` |
 | Colours sampled from a photo | Go back to the palette |
+| The audit reports a pop | Hold that moment with `?t=` just before and after it. Usually a looping part starts or ends at full size, or a knee flips from one side to the other |
 | Everything moving at one speed | Unmatched `osc` rates and different layer depths |
 | Generic scattered shapes | Fewer objects, each with one telling detail |
 | Style drifting towards the Dreamscapes, After Hours, or wavz.us Holiday and New Year scenes | They are separate variations: outlines, transparency, or 34–120 inks. Do not copy them, even for a festive subject |
