@@ -9,11 +9,12 @@ import * as orbit from './s-orbit.js?v=20261019-after-hours-detail';
 import * as music from './s-music.js?v=20261019-after-hours-detail';
 import * as geometry from './s-geometry.js?v=20261019-after-hours-detail';
 import * as dreamscapes from './s-dreamscapes.js?v=20261019-after-hours-detail';
+import * as almanac from './s-almanac.js?v=20261019-after-hours-detail';
 import { C, M, FONT } from './kit.js?v=20261019-after-hours-detail';
 import { scalePosterText } from './typography.js?v=20261019-after-hours-detail';
 
 // Each series lists its own scenes; a series with none yet is left out.
-export const SERIES = [nocturne, weather, windows, daybreak, deep, orbit, music, geometry, dreamscapes].filter((s) => Object.keys(s.scenes).length);
+export const SERIES = [nocturne, weather, windows, daybreak, deep, orbit, music, geometry, dreamscapes, almanac].filter((s) => Object.keys(s.scenes).length);
 export const SCENES = Object.assign({}, ...SERIES.map((s) => s.scenes));
 export const seriesLine = (scene) => `${LABEL.get(scene)}  ·  ${scene.no}`;   // "NOCTURNE SERIES  ·  No. 03", as printed under a title
 const LABEL = new Map(SERIES.flatMap((s) => Object.values(s.scenes).map((scene) => [scene, s.name.toUpperCase()])));

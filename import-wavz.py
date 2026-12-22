@@ -138,6 +138,15 @@ def adapt_for_local_hosting():
         if series and 'dreamscapes' not in series[1]:
             text = text[:series.end(1)] + ', dreamscapes' + text[series.end(1):]
         path.write_text(text)
+    if (ROOT / 'live/s-almanac.js').exists():
+        path = ROOT / 'live/poster.js'
+        text = path.read_text()
+        if "import * as almanac from './s-almanac.js';" not in text:
+            text = text.replace("import { C, M, FONT }", "import * as almanac from './s-almanac.js';\nimport { C, M, FONT }")
+        series = re.search(r'export const SERIES = \[([^\]]+)\]', text)
+        if series and 'almanac' not in series[1]:
+            text = text[:series.end(1)] + ', almanac' + text[series.end(1):]
+        path.write_text(text)
     if (ROOT / 'live/player-local.js').exists():
         adapt_local_viewer()
         adapt_scenes()

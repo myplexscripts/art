@@ -2,7 +2,7 @@
 
 Static recreations of the Essentials genre covers, with all text and Apple logos removed, are available in [`covers/essentials/`](covers/essentials/).
 
-Scenes includes the 32 original living posters published at [WAVZ](https://wavz.us), five **Music Series** posters, three **Geometry** scenes and six **Dreamscapes**: 46 scenes across nine series. Original WAVZ artwork, code and audio are by **Nick Saulino**. Source attribution is retained in this repository; the app has no credit footer.
+Scenes includes the 32 original living posters published at [WAVZ](https://wavz.us), five **Music Series** posters, three **Geometry** scenes, six **Dreamscapes** and seven **Almanac** scenes: 53 scenes across ten series. Original WAVZ artwork, code and audio are by **Nick Saulino**. Source attribution is retained in this repository; the app has no credit footer.
 
 The existing original **Lantern Cove** page is preserved at [`lantern-cove/index.html`](lantern-cove/index.html).
 
@@ -42,7 +42,7 @@ The timer stores an absolute deadline and a paused remainder. It continues betwe
 
 Clock depth is temporarily inactive in the app, with no toolbar button or loaded depth editor. Its authored layer boundaries, renderer, picker module and saved selections remain intact for future use. The viewer's `DEPTH_ENABLED` switch disables foreground compositing without deleting those preferences.
 
-The retained depth renderer uses a foreground coverage mask clipped to the clock's area, captured during the existing Canvas 2D drawing pass. The finished poster is shown through that mask so its colours and translucent details stay unchanged. All 46 active scenes have authored boundaries; gallery previews use the original rendering without depth. [`scene_depth.py`](scene_depth.py) maintains their labels and reapplies the original scene boundaries during an upstream refresh. Geometry, Dreamscapes and the archived Afterglow Arcade stage supply their own boundaries. No segmentation service, image downloads or WebGL are required. [Archived depth editor preview](docs/clock-depth-preview.png).
+The retained depth renderer uses a foreground coverage mask clipped to the clock's area, captured during the existing Canvas 2D drawing pass. The finished poster is shown through that mask so its colours and translucent details stay unchanged. Every active scene except the seven Almanac scenes has authored boundaries; gallery previews use the original rendering without depth. [`scene_depth.py`](scene_depth.py) maintains their labels and reapplies the original scene boundaries during an upstream refresh. Geometry, Dreamscapes and the archived Afterglow Arcade stage supply their own boundaries. No segmentation service, image downloads or WebGL are required. [Archived depth editor preview](docs/clock-depth-preview.png).
 
 ## Included posters
 
@@ -57,6 +57,7 @@ The retained depth renderer uses a foreground coverage mask clipped to the clock
 | Music | Needle Drop, Tape Loop, Blue Hour, Brass Midnight, Signal Bloom |
 | Geometry | Stacks, Blooms, Deep Waves |
 | Dreamscapes | Sea Door, Endless Arches, Hanging Gardens, Moon Stairs, Mirror Garden, After Hours |
+| Almanac | First Blossom, Sunflower Hour, Covered Bridge, Skating Pond, Upstairs, Skylight, Mountain Line |
 
 **Needle Drop** (`?scene=needledrop`) is an original animated listening-room scene: a detailed direct-drive turntable with vinyl grooves, strobe dots, a calibrated pitch fader and a cueing lever, flanked by cloth-front speakers. A shelf of records, rainy round window, pendant light, sleeve, plant and steaming mug establish the room. Its warm rose, plum and teal inks use the collection's shared poster frame. This poster is intentionally silent: it creates no audio context, requests no audio files and hides the player audio controls.
 
@@ -97,6 +98,18 @@ The **Dreamscapes** series contains six original illustrated places. Flat archit
 | **After Hours** (`?scene=afterhours`) | A city corner at night, composed after the supplied cartoon street still: a purple corner wall with blue folding shutters, a lamp post with its 156th street sign, blue and violet apartments, a teal block with a water tower, a parked sedan and a brick building with arched windows, a fire escape and a herringbone door. The overhead lamp casts a flat violet cone. Everything inside it is repainted in lamp-lit inks, and the ground catches an oval pool. The lamp occasionally dips and dims the whole beam, moths circle its lens and a distant skyline shows late windows. Rooms switch on and off, one television flickers, clouds drift, steam rises from a storm drain, a puddle ripples and paper and a leaf tumble across the corner. Still parts are baked once per screen size so playback stays light; tall screens move closer. The illustration is original, with no characters, logos or reused footage. | First Snow. |
 
 Their palettes stay within each scene's inks. Standard Canvas 2D paths and time-based motion allow the same artwork to recompose for mobile Safari, portrait and landscape screens. [View the Dreamscapes](docs/dreamscapes-preview.png) or [watch their motion](docs/dreamscapes-motion.mp4); these exported previews contain no grain.
+
+The **Almanac** series is original: the four seasons, a city, a skylight and a mountain railway. The scenes follow [`STYLE.md`](STYLE.md) and draw with its helpers, kept as a module in `live/scene-kit.js`. Each borrows the sound of an existing scene.
+
+- **First Blossom** (`?scene=firstblossom`): spring. A cherry tree in flower, a child on its swing, ducklings on the stream.
+- **Sunflower Hour** (`?scene=sunflowerhour`): summer. A wind pump turns against a huge low sun over rows of sunflowers.
+- **Covered Bridge** (`?scene=coveredbridge`): autumn. A red bridge among maples, falling leaves, geese, a walker and a dog.
+- **Skating Pond** (`?scene=skatingpond`): winter. Skaters circle a frozen pond while a band plays in a lit bandstand.
+- **Upstairs** (`?scene=upstairs`): a night in the city, seen through the windows of one apartment house.
+- **Skylight** (`?scene=skylight`): an attic room under a roof window, with the moon, the rooftops and next door's cat outside.
+- **Mountain Line** (`?scene=mountainline`): a red railcar crosses a stone viaduct through the mountains at first light.
+
+[View the Almanac](docs/almanac-preview.png); the preview contains no grain.
 
 All **132 original WAVZ audio files** are included in `live/audio/` (about 553 MB), so playback does not depend on WAVZ's CDN. Audio starts after browser interaction when autoplay restrictions apply. Ambience and music have separate volume and mute controls; available music tracks cycle as in the original.
 
