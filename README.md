@@ -6,6 +6,8 @@ Scenes includes the 32 original living posters published at [WAVZ](https://wavz.
 
 The existing original **Lantern Cove** page is preserved at [`lantern-cove/index.html`](lantern-cove/index.html).
 
+[`STYLE.md`](STYLE.md) is the style guide for making new scenes with an AI, from a text prompt or a reference image. It includes the palettes, a working scene kit and an automatic check.
+
 ## Run
 
 No build or dependencies are required. Serve this directory over HTTP so the browser can load JavaScript modules:
