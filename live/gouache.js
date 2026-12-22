@@ -1,5 +1,5 @@
-// Cutlight: the drawing engine of the Almanac series. A picture is cut, not assembled: every form is built from tapered
-// marks that follow its surface, and one light decides the tone of each. Everything stands in one wind and one perspective.
+// Gouache: the painting engine of the Almanac series. Forms are masses of brush strokes, shadow first and light last, whose
+// inks mix as paint does; one light decides the tone of each. Everything stands in one wind and one perspective.
 // STYLE.md explains how to use it.
 export const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, frac = (x) => x - Math.floor(x);
 export const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -9,14 +9,17 @@ export const noise = (seed) => { const r = rng(seed), v = Array.from({ length: 2
 export const noise2 = (seed) => { const at = (i, j) => hash(i * 7919 + j, seed) * 2 - 1; return (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = smooth(x - i), v = smooth(y - j); return lerp(lerp(at(i, j), at(i + 1, j), u), lerp(at(i, j + 1), at(i + 1, j + 1), u), v); }; };
 
 // ===== MARKS =====
-export const F = (c, ink, build) => { c.beginPath(); build(c); c.fillStyle = ink; c.fill(); };
+// a flat shape. On a still plate, any cut or slit inside it goes down as a bristle stroke of the same ink.
+export const F = (c, ink, build) => { if (!still || daubs) { c.beginPath(); build(c); c.fillStyle = ink; c.fill(); return; } const own = daubs = []; c.beginPath(); try { build(c); } finally { daubs = null; } c.fillStyle = ink; c.fill(); if (!own.length) return; const M = c.getTransform(), k = Math.hypot(M.a, M.b), o = c.globalAlpha; c.globalAlpha = o * .8; count = 0; run(c, M, k, ink, own, 1.05, 1.5); c.globalAlpha = o; };
+let still = 0, daubs = null; // still is more than 0 while a plate is being painted
 export const S = (c, ink, width, build) => { c.beginPath(); build(c); c.strokeStyle = ink; c.lineWidth = width; c.lineCap = c.lineJoin = 'round'; c.stroke(); };
 export const poly = (c, pts) => { c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); };
 export const circle = (c, x, y, r) => { c.moveTo(x + r, y); c.arc(x, y, r, 0, TAU); };
 export const oval = (c, x, y, rx, ry, a = 0) => { c.moveTo(x + rx * Math.cos(a), y + rx * Math.sin(a)); c.ellipse(x, y, rx, ry, a, 0, TAU); };
 export const inside = (c, shape, draw) => { c.save(); c.beginPath(); shape(c); c.clip(); draw(); c.restore(); };
-// the cut mark: a sliver, sharp at both ends, l long and w wide, centred on (x, y) and lying along angle a. bend bows it.
-export const cut = (c, x, y, a, l, w, bend = 0) => { const u = Math.cos(a) * l / 2, v = Math.sin(a) * l / 2, nx = -Math.sin(a), ny = Math.cos(a); c.moveTo(x - u, y - v); c.quadraticCurveTo(x + nx * (bend + w), y + ny * (bend + w), x + u, y + v); c.quadraticCurveTo(x + nx * (bend - w), y + ny * (bend - w), x - u, y - v); };
+// one touch of the brush: l long, w wide, centred on (x, y), lying along angle a. bend bows it. Live, it is a soft-ended
+// lozenge; inside print() on a still plate it becomes a real bristle stroke.
+export const cut = (c, x, y, a, l, w, bend = 0) => { if (daubs) { daubs.push(x, y, a, l, w); return; } const u = Math.cos(a) * l / 2, v = Math.sin(a) * l / 2, nx = -Math.sin(a), ny = Math.cos(a), p = bend + w * .72, n = bend - w * .72; c.moveTo(x - u, y - v); c.bezierCurveTo(x - u * .72 + nx * p, y - v * .72 + ny * p, x + u * .72 + nx * p, y + v * .72 + ny * p, x + u, y + v); c.bezierCurveTo(x + u * .72 + nx * n, y + v * .72 + ny * n, x - u * .72 + nx * n, y - v * .72 + ny * n, x - u, y - v); };
 // a sliver from one point to another
 export const slit = (c, x0, y0, x1, y1, w, bend = 0) => cut(c, (x0 + x1) / 2, (y0 + y1) / 2, Math.atan2(y1 - y0, x1 - x0), Math.hypot(x1 - x0, y1 - y0), w, bend);
 // a tapered stem through points
@@ -27,7 +30,23 @@ export const form = (c, p) => { const n = p.length; c.moveTo((p[n - 1][0] + p[0]
 export const hewn = (pts, amp = 2, step = 26, seed = 1) => { const out = []; pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / step)); for (let k = 0; k < n; k++) { const u = k / n, e = k ? (hash(i * 131 + k, seed) - .5) * 2 * amp : 0; out.push([lerp(a[0], b[0], u) - (b[1] - a[1]) / (l || 1) * e, lerp(a[1], b[1], u) + (b[0] - a[0]) / (l || 1) * e]); } }); return out; };
 // sort marks into the inks of a ramp (dark first, light last) so each ink is printed once. tone runs 0 dark to 1 light.
 export const sorted = (ramp, marks) => { const bins = ramp.map(() => []); for (const m of marks) bins[clamp(Math.floor(m.tone * ramp.length), 0, ramp.length - 1)].push(m); return bins; };
-export const print = (c, ramp, bins, draw) => bins.forEach((list, i) => { if (list.length) F(c, ramp[i], (q) => { for (const m of list) draw(q, m); }); });
+// ----- the brush. A stroke is stamped from a mask of bristles: full where it lands, ragged and dry where it lifts.
+const RGB = new Map(), rgb = (h) => { let v = RGB.get(h); if (!v) RGB.set(h, v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))); return v; };
+// the colour at tone (0 to 1) of a ramp, mixed between neighbouring inks as paint is
+export const mixed = (ramp, tone) => { const u = clamp(tone * ramp.length - .5, 0, ramp.length - 1), i = Math.min(ramp.length - 2, Math.floor(u)), f = Math.round((u - i) * 4) / 4, a = rgb(ramp[i]), b = rgb(ramp[i + 1]); return '#' + a.map((v, j) => Math.round(lerp(v, b[j], f)).toString(16).padStart(2, '0')).join(''); };
+const KINDS = 5, MASKS = {}, TINTS = new Map();
+const mask = (h) => MASKS[h] ??= (() => { const w = h * 4, v = document.createElement('canvas'); v.width = w; v.height = h * KINDS; const x = v.getContext('2d'), d = x.createImageData(w, h * KINDS); for (let k = 0; k < KINDS; k++) { const edge = noise(k * 9 + 1), tail = noise(k * 9 + 2), hair = noise(k * 9 + 3), gap = noise2(k + 40); for (let j = 0; j < h; j++) { const e = (j + .5) / h * 2 - 1, u = j / h * 24, round = Math.sqrt(1 - e * e), from = .13 * (1 - round) + .035 * (1 + edge(u * .6)), to = 1 - .2 * (1 - round) - .1 * (1 + tail(u * .7)) * (.4 + .6 * hash(j * 24 / h | 0, k)); for (let i = 0; i < w; i++) { const q = i / w, a = smooth((q - from) * 26) * smooth((to - q) * 16), dry = smooth((q - .45) / .5) * smooth(hair(u * 1.3) * .9 + gap(q * 7, u * .9) * .7 + .12); d.data[((k * h + j) * w + i) * 4 + 3] = 255 * a * smooth((1 - Math.abs(e)) * 5) * (1 - .8 * dry) * (.88 + .12 * hair(u * 2)); } } } x.putImageData(d, 0, 0); return v; })();
+const tint = (ink, h) => { const key = ink + h; let v = TINTS.get(key); if (!v) { const m = mask(h); v = document.createElement('canvas'); v.width = m.width; v.height = m.height; const x = v.getContext('2d'); x.fillStyle = ink; x.fillRect(0, 0, v.width, v.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 0, 0); TINTS.set(key, v); } return v; };
+// stroke(c, ink, x, y, angle, length, width, alpha): one bristle stroke
+let count = 0; const place = (c, M, ink, x, y, a, l, w, k) => { const dev = w * k, h = dev > 34 ? 80 : 20, v = tint(ink, h), i = Math.floor(hash(count++, 77) * KINDS), flip = hash(count, 78) < .5 ? -1 : 1, C = Math.cos(a), S = Math.sin(a); c.setTransform((M.a * C + M.c * S) * flip, (M.b * C + M.d * S) * flip, M.c * C - M.a * S, M.d * C - M.b * S, M.a * x + M.c * y + M.e, M.b * x + M.d * y + M.f); c.drawImage(v, 0, i * h, h * 4, h, -l / 2, -w / 2, l, w); };
+// a run of [x, y, angle, length, width] in one ink. Marks too fine to show their bristles are filled as plain shapes, which is quicker
+const FINE = 6.5, SMALL = 11, run = (c, M, k, ink, g, long, fat) => { let fine = false; for (let n = 0; n < g.length; n += 5) { const w = Math.max(1.2 / k, g[n + 4] * fat); if (w * k >= SMALL) place(c, M, ink, g[n], g[n + 1], g[n + 2], g[n + 3] * long, w, k); else fine = true; } c.setTransform(M); if (!fine) return; c.beginPath(); for (let n = 0; n < g.length; n += 5) { const w = Math.max(1.2 / k, g[n + 4] * fat); if (w * k < SMALL) cut(c, g[n], g[n + 1], g[n + 2], g[n + 3] * long * .94, w * .8); } c.fillStyle = ink; c.fill(); };
+export const strokes = (c, list, alpha = 1) => { const M = c.getTransform(), k = Math.hypot(M.a, M.b), o = c.globalAlpha; count = 0; c.globalAlpha = o * alpha; let flat = false; for (const m of list) if (m.w * k >= FINE) { if (flat) c.setTransform(M); flat = false; place(c, M, m.ink, m.x, m.y, m.a, m.l, m.w, k); } else { if (!flat) c.setTransform(M); flat = true; c.beginPath(); cut(c, m.x, m.y, m.a, m.l * .94, m.w * .75); c.fillStyle = m.ink; c.fill(); } c.setTransform(M); c.globalAlpha = o; };
+export const print = (c, ramp, bins, draw, { fat = 1.75, long = 1.1, alpha = .92 } = {}) => {
+  if (!still) return bins.forEach((list, i) => { if (list.length) F(c, ramp[i], (q) => { for (const m of list) draw(q, m); }); });
+  const M = c.getTransform(), k = Math.hypot(M.a, M.b), o = c.globalAlpha; count = 0; bins.forEach((list, i) => { if (!list.length) return; const own = new Map(); c.beginPath(); for (const m of list) { const ink = mixed(ramp, m.tone === undefined ? (i + .5) / ramp.length : clamp(m.tone)); let g = own.get(ink); if (!g) own.set(ink, g = []); daubs = g; draw(c, m); } daubs = null; c.fillStyle = ramp[i]; c.fill();
+    c.globalAlpha = o * alpha; for (const [ink, g] of own) run(c, M, k, ink, g, long, fat); c.globalAlpha = o; });
+};
 
 // ===== WIND: one field for the whole picture. Gusts travel across it; x in picture units, t in seconds. =====
 const GUST = [[.34, .0016, .37, 0], [.24, .0031, .83, 2.1], [.17, .0052, 1.61, 4.4], [.1, .0087, 2.9, 1.2], [.05, .013, 5.1, 3.3]];
@@ -58,37 +77,44 @@ export const camera = (eye, to, f, cx, cy) => {
 export const face = (P, o, a, b) => { const at = (i, j) => P(o[0] + a[0] * i + b[0] * j, o[1] + a[1] * i + b[1] * j, o[2] + a[2] * i + b[2] * j); at.box = (i0, j0, i1, j1) => [at(i0, j0), at(i1, j0), at(i1, j1), at(i0, j1)]; return at; };
 
 // ===== PLATES: parts that do not move are cut once per size and kept =====
+const turn = { on: false, spent: false, wait: false }; // on while plates are being painted one a frame, behind an earlier picture
 let held = false; // true while an old picture is being shown at a passing size
 export const plate = (c, G, name, draw) => {
   const m = c.getTransform(), k = Math.hypot(m.a, m.b) || 1, all = (G.plates ??= {}), pad = 40; let q = all[name];
-  if (!q || (Math.abs(q.k - k) > .001 && !held)) { const v = document.createElement('canvas'); v.width = Math.ceil((G.W + 2 * pad) * k); v.height = Math.ceil((G.H + 2 * pad) * k); const x = v.getContext('2d'); x.setTransform(k, 0, 0, k, pad * k, pad * k); draw(x); q = all[name] = { k, v, pad }; }
+  if (!q || (Math.abs(q.k - k) > .001 && !held)) { const v = document.createElement('canvas'); v.width = Math.ceil((G.W + 2 * pad) * k); v.height = Math.ceil((G.H + 2 * pad) * k); if (turn.on) { if (turn.spent) { turn.wait = true; return { k, v, pad }; } turn.spent = true; } const x = v.getContext('2d'); x.setTransform(k, 0, 0, k, pad * k, pad * k); still++; try { draw(x); } finally { still--; if (!still) TINTS.clear(); } q = all[name] = { k, v, pad }; }
   return q;
 };
 export const lay = (c, q, dx = 0, dy = 0) => c.drawImage(q.v, dx - q.pad, dy - q.pad, q.v.width / q.k, q.v.height / q.k);
+
+// the painted surface: a faint tooth of crossed bristle marks over the whole picture, live parts and still ones alike
+let TOOTH = null; const surface = (c, G) => { if (!TOOTH) { const n = 640, v = document.createElement('canvas'); v.width = v.height = n; const x = v.getContext('2d'), L = []; for (let i = 0; i < 900; i++) { const X = hash(i, 301) * n, Y = hash(i, 302) * n, o = { a: .5 * (hash(i, 303) - .5) , l: 60 + 120 * hash(i, 305), w: 10 + 22 * hash(i, 306), ink: i % 2 ? '#fff4dc' : '#1a1830' }; for (const dx of [0, X > n / 2 ? -n : n]) for (const dy of [0, Y > n / 2 ? -n : n]) L.push({ ...o, x: X + dx, y: Y + dy }); } strokes(x, L, .3); TOOTH = v; } c.save(); c.globalAlpha *= .06; c.fillStyle = c.createPattern(TOOTH, 'repeat'); c.fillRect(0, 0, G.W, G.H); c.restore(); };
 
 // While the player opens, closes or is resized, the shape is new on every frame. Until it holds still, the last picture is
 // scaled to cover; then the new one is cut and dissolves in. Wrap a scene's paint: export const paint = settled((c, p, t, G) => ...)
 export const settled = (draw) => {
   let last = null; const cover = (c, p, t, G, A) => { const k = Math.max(G.W / A.W, G.H / A.H); c.save(); c.translate((G.W - A.W * k) / 2, (G.H - A.H * k) / 2); c.scale(k, k); held = true; draw(c, p, t, A); held = false; c.restore(); };
   return (c, p, t, G) => { const big = G.W * (c.getTransform().a || 1) > 700; if (big && last && last !== G && !G.seen) { G.seen = true; G.from = last; return cover(c, p, t, G, last); }
-    draw(c, p, t, G); last = G; if (G.from) { const now = performance.now(), a = 1 - (now - (G.since ??= now)) / 450; if (a > 0) { c.save(); c.globalAlpha = smooth(a); cover(c, p, t, G, G.from); c.restore(); } else G.from = null; } };
+    if (G.from && !G.ready) { turn.on = true; turn.spent = turn.wait = false; try { draw(c, p, t, G); } finally { turn.on = false; } if (turn.wait) return cover(c, p, t, G, G.from); G.ready = true; }
+    draw(c, p, t, G); last = G; if (big) surface(c, G); if (G.from) { const now = performance.now(), a = 1 - (now - (G.since ??= now)) / 450; if (a > 0) { c.save(); c.globalAlpha = smooth(a); cover(c, p, t, G, G.from); c.restore(); } else G.from = null; } };
 };
 
-// ===== SKY: long cuts that stream round the light; ramp runs from the darkest edge to the light itself =====
-export const sky = (c, W, H, HY, ramp, light, { seed = 1, n = 1500, spread = 900, flow = .12 } = {}) => {
-  const nz = noise2(seed), tone = (x, y) => clamp(1.04 - Math.hypot((x - light[0]) * .8, (y - light[1]) * 1.25) / spread + .1 * nz(x / 420, y / 120));
-  c.fillStyle = ramp[0]; c.fillRect(-60, -60, W + 120, HY + 120);
-  // one ink at a time, dark to light: each row of an ink ends in a long point, so the inks lock together like fingers
-  const step = 5; ramp.forEach((ink, i) => { if (i) F(c, ink, (q) => { for (let y = -10, k = 0; y < HY + 20; y += step, k++) { let x0 = null; for (let x = -240; x <= W + 260; x += 10) { const on = tone(x, y) * ramp.length >= i && x < W + 250; if (on && x0 === null) x0 = x; if (!on && x0 !== null) { const a = x0 - 150 * hash(k, i + 90), b = x + 150 * hash(k, i + 70), m = step * .5 + .8; q.moveTo(a, y); q.lineTo(x0 + 60, y - m); q.lineTo(Math.max(x0 + 60, x - 60), y - m); q.lineTo(b, y); q.lineTo(Math.max(x0 + 60, x - 60), y + m); q.lineTo(x0 + 60, y + m); q.closePath(); x0 = null; } } } }); });
-  const marks = []; for (let i = 0; i < n; i++) { const x = hash(i, seed) * (W + 160) - 80, y = Math.pow(hash(i, seed + 1), .9) * (HY + 20) - 10, l = 70 + 210 * hash(i, seed + 2), T = tone(x, y) * ramp.length, up = T - Math.floor(T); marks.push({ x, y, l, w: 1.6 + 3.6 * hash(i, seed + 3), a: flow * nz(x / 500, y / 260) + flow * .5 * clamp((x - light[0]) / W, -1, 1), tone: (Math.floor(T) + (hash(i, seed + 4) < up ? 1.5 : -.5)) / ramp.length, b: 5 * nz(x / 300 + 9, y / 200) }); }
-  print(c, ramp, sorted(ramp, marks), (q, m) => cut(q, m.x, m.y, m.a, m.l, m.w, m.b));
-};
-// a heaped cloud: lobes lit from `light` (a direction), cut round their own curves. Drawn about (x, y), w wide.
-export const cloud = (c, x, y, w, ramp, dir, seed, flat = .34) => {
-  const r = rng(seed), lobes = []; for (let i = 0; i < 26; i++) { const u = r() * 2 - 1, hgt = (1 - u * u) * (.35 + .65 * r()); lobes.push([x + u * w * .46, y - hgt * w * flat * .62, w * (.05 + .1 * (1 - Math.abs(u)) * (.5 + r() * .7))]); } for (let i = 0; i < 6; i++) { const u = (i + .7 * hash(i, seed) - .35) / 5 - .5, e = 1 - 4 * u * u; lobes.push([x + u * w * .8, y - w * flat * .12 * e * hash(i, seed + 1), w * (.045 + .07 * e * (.4 + .6 * hash(i, seed + 2)))]); } lobes.sort((a, b) => a[1] - b[1]);
-  c.save(); c.beginPath(); c.rect(x - w, y - w, 2 * w, w + w * .035); c.clip();
-  for (const [lx, ly, lr] of lobes) { F(c, ramp[1], (q) => oval(q, lx, ly, lr * 1.12, lr)); const marks = []; const n = Math.round(14 + lr * .5); for (let i = 0; i < n; i++) { const rim = r() < .62, a = rim ? -Math.PI / 2 + (r() - .5) * 3.3 : r() * TAU, d = rim ? .62 + .36 * r() : Math.sqrt(r()) * .9, nx = Math.cos(a) * d, ny = Math.sin(a) * d, low = clamp((ly + ny * lr - (y - w * flat * .5)) / (w * flat * .5)); marks.push({ x: lx + nx * lr * 1.1, y: ly + ny * lr, a: rim ? a + Math.PI / 2 : .5 * nx + (r() - .5) * .3, l: lr * (.35 + .5 * r()), w: lr * .055 + 1, tone: (rim ? .55 : .4) + .5 * (nx * dir[0] + ny * dir[1]) - .34 * low + .12 * (r() - .5), b: rim ? -lr * .08 : lr * .03 }); } print(c, ramp, sorted(ramp, marks), (q, m) => cut(q, m.x, m.y, m.a, m.l, m.w, m.b)); }
+// ===== SKY: a wash, wet into wet, from the light outward, then broad level strokes of the same colours laid over it =====
+export const sky = (c, W, H, HY, ramp, light, { seed = 1, n = 420, spread = 900 } = {}) => {
+  const nz = noise2(seed), tone = (x, y) => clamp(1.02 - Math.hypot((x - light[0]) * .62, (y - light[1]) * 1.3) / spread + .07 * nz(x / 620, y / 210));
+  const q = 14, v = document.createElement('canvas'); v.width = Math.ceil((W + 160) / q); v.height = Math.ceil((HY + 160) / q); const x = v.getContext('2d'), d = x.createImageData(v.width, v.height), R = ramp.map(rgb);
+  for (let j = 0; j < v.height; j++) for (let i = 0; i < v.width; i++) { const u = clamp(tone(i * q - 80, j * q - 80) * R.length - .5, 0, R.length - 1), a = Math.min(R.length - 2, Math.floor(u)), o = (j * v.width + i) * 4; for (let e = 0; e < 3; e++) d.data[o + e] = lerp(R[a][e], R[a + 1][e], u - a); d.data[o + 3] = 255; }
+  x.putImageData(d, 0, 0); c.save(); c.beginPath(); c.rect(-60, -60, W + 120, HY + 90); c.clip(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(v, -80, -80, v.width * q, v.height * q); c.imageSmoothingQuality = 'low'; if (!still) { c.restore(); return; }
+  for (const [m, big, alpha] of [[n, 1, .34], [n * .8 | 0, .5, .3]]) { const L = []; for (let i = 0; i < m; i++) { const X = hash(i, seed + big * 10) * (W + 200) - 100, Y = hash(i, seed + 1 + big * 10) * (HY + 40) - 20; L.push({ x: X, y: Y, a: .05 * nz(X / 700, Y / 300) + .05 * (hash(i, seed + 5) - .5), l: (190 + 260 * hash(i, seed + 2)) * big, w: (30 + 42 * hash(i, seed + 3)) * big, ink: mixed(ramp, clamp(tone(X, Y) + .13 * (hash(i, seed + 4) - .5), .02, .98)) }); } strokes(c, L, alpha); }
   c.restore();
+};
+// a heaped cloud in round, overlapping dabs: shadow first, then the lit crowns, then a soft level foot. Drawn about (x, y), w wide.
+export const cloud = (c, x, y, w, ramp, dir, seed, flat = .34) => {
+  const r = rng(seed), h = w * flat, top = (u) => { let e = 0; for (const [a, b, s] of [[-.26, .26, .62], [.04, .3, 1], [.3, .22, .55], [-.05, .5, .42]]) { const v = (u - a - .1 * (hash(seed, a * 99 | 0) - .5)) / b; if (v * v < 1) e = Math.max(e, s * Math.sqrt(1 - v * v)); } return e; }, L = [[], [], []];
+  const put = (i, u, v, size, tone, a = 0) => L[i].push({ x: x + u * w, y: y - v * h, a, l: size * 1.7, w: size, ink: mixed(ramp, clamp(tone, .02, .98)) });
+  for (let i = 0; i < 150; i++) { const u = (r() - .5) * .94, T = top(u), v = Math.pow(r(), .8) * T * .86; if (T < .06) continue; put(0, u, v, w * (.05 + .055 * r()) * (.55 + .6 * T), .2 + .36 * v + .1 * (u * dir[0] * 2), (r() - .5) * .8); }
+  for (let i = 0; i < 230; i++) { const u = (r() - .5) * .92, T = top(u), e = .04, sl = (top(u + e) - top(u - e)) / (2 * e) * flat, v = T * (1 - .62 * Math.pow(r(), 1.3)); if (T < .1) continue; const n = Math.hypot(sl, 1), lit = (-sl * dir[0] - dir[1] * -1 * -1) / n, deep = 1 - v / T; put(1, u, v, w * (.022 + .036 * r()) * (.6 + .5 * T), .5 + .4 * lit - .75 * deep + .1 * (r() - .5), Math.atan(-sl) * .8 + (r() - .5) * .7); }
+  for (let i = 0; i < 26; i++) { const u = (r() - .5) * .96; put(2, u, -.02 + .07 * r(), w * (.02 + .022 * r()), .16 + .16 * r(), 0); L[2][i].l *= 3.4; }
+  strokes(c, L[0], .8); strokes(c, L[1], .8); strokes(c, L[2], .5);
 };
 
 // ===== GROWING THINGS =====
@@ -110,7 +136,7 @@ export const grow = (seed, { h = 400, crown = [0, -.62, .42, .38], buds = 420, t
 export const leafage = (tips, seed, { n = 2400, r: R = 46, size = 13, dir = [-.6, -.8], h = 400, squash = .8, under = .3, plump = .2 } = {}) => {
   const r = rng(seed), out = [], xs = tips.map((q) => q[0]), ys = tips.map((q) => q[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, sx = (Math.max(...xs) - Math.min(...xs)) / 2 + R, sy = (Math.max(...ys) - Math.min(...ys)) / 2 + R;
   const clumps = tips.map((q, i) => ({ x: q[0], y: q[1], z: q[3], r: R * (.65 + .7 * hash(i, seed)), i })).sort((a, b) => a.z - b.z), per = Math.ceil(n / clumps.length);
-  for (const k of clumps) { const marks = []; for (let i = 0; i < per; i++) { const a = r() * TAU, d = Math.pow(r(), .6), nx = Math.cos(a) * d, ny = Math.sin(a) * d, x = k.x + nx * k.r, y = k.y + ny * k.r * squash, gx = (x - cx) / sx, gy = (y - cy) / sy; marks.push({ x, y, a: a * .5 + (r() - .5) * 2.2, l: size * (.7 + .7 * r()), w: size * plump * (1 + .8 * r()), ph: r() * TAU, tone: clamp(.47 + .3 * (nx * dir[0] + ny * dir[1]) + .3 * (gx * dir[0] + gy * dir[1]) + .1 * k.z - under * Math.max(0, ny) * .5 + .2 * (r() - .5), .01, .99) }); } out.push(marks); }
+  for (const k of clumps) { const marks = []; for (let i = 0; i < per; i++) { const a = r() * TAU, d = Math.pow(r(), .6), nx = Math.cos(a) * d, ny = Math.sin(a) * d, x = k.x + nx * k.r, y = k.y + ny * k.r * squash, gx = (x - cx) / sx, gy = (y - cy) / sy; marks.push({ x, y, a: a * .5 + (r() - .5) * 2.2, l: size * (.7 + .7 * r()), w: size * plump * (1 + .8 * r()), ph: r() * TAU, tone: clamp(.47 + .17 * (nx * dir[0] + ny * dir[1]) + .46 * (gx * dir[0] + gy * dir[1]) + .24 * k.z + .16 * (hash(k.i, seed + 5) - .5) - under * Math.max(0, ny) * .5 + .1 * (r() - .5), .01, .99) }); } out.push(marks); }
   return out;
 };
 // draw a grown tree at (x, y), k times its own size. Every point moves by where it is on the tree, so leaves never leave
@@ -131,8 +157,8 @@ export const tree = (c, t, T) => {
   const tr = c.getTransform(), s = Math.hypot(tr.a, tr.b); if (s < .4) { leaves.forEach((clump) => clump.forEach((l, i) => live(l, i, 0))); return; }
   // the heart of each clump is cut once and moves as one; the outer third of its leaves stay loose and tremble
   let H = HEAPS.get(leaves); if (!H || (Math.abs(H.s - s * k) > .001 && !held)) { const K = s * k, pad = 3, cells = []; let x = 0, y = 0, row = 0; for (const clump of leaves) { let a = 1e9, b = 1e9, d = -1e9, e = -1e9; for (const l of clump) for (const m of l) { a = Math.min(a, m.x - m.l); d = Math.max(d, m.x + m.l); b = Math.min(b, m.y - m.l); e = Math.max(e, m.y + m.l); } const w = Math.ceil((d - a) * K) + pad * 2, h = Math.ceil((e - b) * K) + pad * 2; if (x + w > 2048) { x = 0; y += row; row = 0; } cells.push({ x, y, w, h, a, b, mx: (a + d) / 2, my: (b + e) / 2 }); x += w; row = Math.max(row, h); }
-    const v = document.createElement('canvas'); v.width = 2048; v.height = Math.max(1, y + row); const q = v.getContext('2d'); leaves.forEach((clump, n) => { const o = cells[n]; clump.forEach((l, i) => F(q, ramp[i], (z) => { for (let j = 0; j < Math.floor(l.length * .7); j++) leaf(z, l[j], o.x + pad + (l[j].x - o.a) * K, o.y + pad + (l[j].y - o.b) * K, K, 0); })); }); H = { s: K, v, cells, pad }; HEAPS.set(leaves, H); }
-  leaves.forEach((clump, n) => { const o = H.cells[n], p = at(o.mx, o.my), u = k / H.s; c.drawImage(H.v, o.x, o.y, o.w, o.h, p[0] - (o.mx - o.a) * k - H.pad * u, p[1] - (o.my - o.b) * k - H.pad * u, o.w * u, o.h * u); clump.forEach((l, i) => live(l, i, .7)); });
+    const v = document.createElement('canvas'); v.width = 2048; v.height = Math.max(1, y + row); const q = v.getContext('2d'); leaves.forEach((clump, n) => { const o = cells[n], big = [], small = []; clump.forEach((l) => { for (let j = 0; j < Math.floor(l.length * .88); j++) { const m = l[j], under = j % 4 === 0; (under ? big : small).push({ x: o.x + pad + (m.x - o.a) * K, y: o.y + pad + (m.y - o.b) * K, a: m.a, l: m.l * K * (under ? 1.9 : 1.25), w: Math.max(m.w * 1.6, m.l * .42) * K * (under ? 2 : 1), ink: mixed(ramp, clamp(m.tone - (under ? .1 : 0), .02, .98)) }); } }); q.save(); q.beginPath(); q.rect(o.x, o.y, o.w, o.h); q.clip(); strokes(q, big, .85); strokes(q, small, .92); q.restore(); }); if (!still) TINTS.clear(); H = { s: K, v, cells, pad }; HEAPS.set(leaves, H); }
+  leaves.forEach((clump, n) => { const o = H.cells[n], p = at(o.mx, o.my), u = k / H.s; c.drawImage(H.v, o.x, o.y, o.w, o.h, p[0] - (o.mx - o.a) * k - H.pad * u, p[1] - (o.my - o.b) * k - H.pad * u, o.w * u, o.h * u); clump.forEach((l, i) => live(l, i, .88)); });
 };
 
 // ===== WATER: made of level cuts, each taking the colour of whatever the tilted surface at that spot reflects =====
@@ -140,16 +166,24 @@ export const tree = (c, t, T) => {
 // eye over the water in metres, f and cy the camera's. Waves obey deep-water dispersion: long ones outrun short ones.
 const WAVES = [[2.6, .35, .5], [1.5, -.5, .34], [.8, .8, .26], [.45, -.2, .2]].map(([L, a, s], i) => { const kk = TAU / L; return [kk * Math.sin(a), kk * Math.cos(a), Math.sqrt(9.81 * kk) * .55, s, i * 1.7]; });
 export const slope = (X, Z, t) => { let s = 0; for (const [a, b, o, m, f] of WAVES) s += m * Math.sin(a * X + b * Z + o * t + f); return s; };
-export const water = (c, G, t, { y0, eye, f, cy, cx, deep, tint = .24, rough = 1, scene, name = 'mirror', shape, drift = [0, 0], fine = 1 }) => {
-  const { W, H } = G, K = .25; let m = (G.mirrors ??= {})[name];
-  if (!m) { const v = document.createElement('canvas'); v.width = Math.ceil(W * K); v.height = Math.ceil((H + 60) * K); const x = v.getContext('2d', { willReadFrequently: true }); x.scale(K, K); scene(x); const d = x.getImageData(0, 0, v.width, v.height).data, inks = [], ids = new Map(), grid = new Uint8Array(v.width * v.height), D = [1, 3, 5].map((i) => parseInt(deep.slice(i, i + 2), 16));
-    for (let i = 0; i < grid.length; i++) { const rgb = [0, 1, 2].map((j) => Math.round(lerp(d[i * 4 + j], D[j], tint) / 22) * 22), key = rgb.join(); let id = ids.get(key); if (id === undefined) { id = Math.min(254, inks.length); ids.set(key, id); inks.push(`rgb(${rgb})`); } grid[i] = id; }
-    const marks = []; for (let y = y0 + 1.5, j = 0; y < H + 14; j++) { const w = eye * f / Math.max(4, y - cy), px = f / w, dy = clamp(px * .11 / fine, 3.2, 15), l = clamp(px * .95 / fine, 26, 150); for (let x = -l * hash(j, 3); x < W + l; x += l * .62) marks.push({ x: x + l * .3 * hash(marks.length, 5), y: y + dy * .5 * hash(marks.length, 6), l: l * (.8 + .7 * hash(marks.length, 7)), w: dy * 1.08, X: (x - cx) / px, Z: w }); y += dy; }
-    m = G.mirrors[name] = { v, gw: v.width, gh: v.height, grid, inks, marks }; }
-  const { gw, gh, grid, inks, marks } = m; c.save(); c.beginPath(); c.rect(-60, y0, W + 120, H - y0 + 60); c.clip(); if (shape) { c.beginPath(); shape(c); c.clip(); }
-  c.drawImage(m.v, 0, 0, gw / K, gh / K); const bins = inks.map(() => null);
-  for (const q of marks) { const s = slope(q.X + drift[0] * t, q.Z + drift[1] * t, t) * rough, near = clamp((q.y - y0) / 260, .12, 1), sx = clamp((q.x + s * 9 * near) * K | 0, 0, gw - 1), sy = clamp((q.y + s * 62 * near) * K | 0, (y0 + 2) * K | 0, gh - 1), i = grid[sy * gw + sx]; (bins[i] ??= []).push(q); }
-  bins.forEach((b, i) => { if (b) F(c, inks[i], (p) => { for (const q of b) cut(p, q.x, q.y, 0, q.l, q.w); }); }); c.restore();
+// The reflection is painted once, softened and laid in level strokes; the swell then slides it about in rows, smoothly, so
+// nothing changes colour from one frame to the next. Over it lie slow ripples: strokes that ride the current, and that swell
+// and fade over several seconds.
+export const water = (c, G, t, { y0, eye, f, cy, cx, deep, tint: wash = .24, rough = 1, scene, name = 'mirror', shape, drift = [0, 0], ripples = 90 }) => {
+  const { W, H } = G, K = .5, pad = 40, D = rgb(deep), far = H - y0 + 30; let m = (G.mirrors ??= {})[name];
+  if (!m) { const soft = (from, w, h) => { const o = document.createElement('canvas'); o.width = w; o.height = h; const z = o.getContext('2d', { willReadFrequently: true }); z.imageSmoothingQuality = 'high'; z.drawImage(from, 0, 0, w, h); return o; }, v = document.createElement('canvas'); v.width = Math.ceil((W + 2 * pad) * K); v.height = Math.ceil(far * K); let x = v.getContext('2d'); x.setTransform(K, 0, 0, K, pad * K, -y0 * K); const was = still; still = 0; try { scene(x); } finally { still = was; } // it will be blurred, so plain marks do
+    let s = v; for (let i = 0; i < 3; i++) s = soft(s, Math.max(8, s.width >> (i < 2 ? 1 : 0)), Math.max(8, s.height >> 1)); const sw = s.width, sh = s.height, px = s.getContext('2d').getImageData(0, 0, sw, sh).data;
+    const at = (X, Y, l) => { const i = (clamp((Y - y0) / far, 0, .999) * sh | 0) * sw + (clamp((X + pad) / (W + 2 * pad), 0, .999) * sw | 0); return '#' + [0, 1, 2].map((j) => clamp(Math.round((lerp(px[i * 4 + j], D[j], wash) + l * 60) / 6) * 6, 0, 255).toString(16).padStart(2, '0')).join(''); };
+    x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingQuality = 'high'; x.drawImage(s, 0, 0, v.width, v.height); x.globalAlpha = wash; x.fillStyle = deep; x.fillRect(0, 0, v.width, v.height); x.globalAlpha = 1; x.setTransform(K, 0, 0, K, pad * K, -y0 * K);
+    const L = []; for (let y = y0 + 2, j = 0; y < H + 24; j++) { const n = clamp((y - y0) / 420), h = lerp(5, 24, n), l = lerp(80, 250, n); for (let X = -l * hash(j, 3) - pad; X < W + l; X += l * .6) { const q = L.length, Y = y + h * (hash(q, 6) - .5); L.push({ x: X + l * .3 * hash(q, 5), y: Y, a: .012 * (hash(q, 9) - .5), l: l * (.7 + .7 * hash(q, 7)), w: h * (1 + .8 * hash(q, 11)), ink: at(X + l * .3, Y, .22 * (hash(q, 8) - .5)) }); } y += h * .62; } strokes(x, L, .55); if (!still) TINTS.clear();
+    m = G.mirrors[name] = { v, at, born: new Map() }; }
+  const { v, at, born } = m; c.save(); c.beginPath(); c.rect(-60, y0, W + 120, H - y0 + 60); c.clip(); if (shape) { c.beginPath(); shape(c); c.clip(); }
+  // rows: each a little wider than the last as the water comes nearer, moved by the slope of the swell under it
+  c.drawImage(v, -pad, y0, v.width / K, v.height / K);
+  for (let y = y0 + 6; y < H + 10;) { const w = eye * f / Math.max(4, y - cy), near = clamp((y - y0) / 340), h = lerp(2, 5, near), dx = rough * near * 11 * slope(drift[0] * t * .5, w * .6 + drift[1] * t, t * .55), sy = clamp((y - y0) * K, 0, v.height - h * K - 1); c.drawImage(v, 0, sy, v.width, h * K + 1, -pad + dx, y, v.width / K, h + 1 / K); y += h; }
+  const base = c.globalAlpha; for (let i = 0; i < ripples; i++) { const life = 5 + 5 * hash(i, 201), u = t / life + hash(i, 202), id = Math.floor(u), a = u - id, key = i + ',' + id, yb = y0 + 8 + Math.pow(hash(i, id + 203), .8) * (H - y0), w0 = eye * f / Math.max(4, yb - cy), age = (a - .5) * life, w = Math.max(.4, w0 + drift[1] * -1 * age * .5), y = cy + eye * f / w, x = (hash(i, id + 501) * (W + 200) - 100) + drift[0] * age * f / w * .5, near = clamp((y - y0) / 380), l = lerp(26, 190, near) * (.6 + .8 * hash(i, 204)), h = lerp(1.2, 6, near) * (.6 + .6 * hash(i, 205)); if (y > H + 20 || y < y0 + 3) continue;
+    let ink = born.get(key); if (!ink) { if (born.size > 900) born.clear(); born.set(key, ink = at(x, Math.min(yb, H), hash(i, id + 7) < .62 ? .5 : -.42)); } c.globalAlpha = base * .62 * Math.sin(Math.PI * a) ** 2; F(c, ink, (p) => { cut(p, x, y, 0, l * (.7 + .3 * Math.sin(Math.PI * a)), h, h * .5 * Math.sin(i + t * .6)); cut(p, x + l * .34, y + h * 1.5, 0, l * .5, h * .7); }); }
+  c.restore();
 };
 
 // ===== PEOPLE: k is pixels per metre; a grown-up is 1.72 m. (x, y) is the ground under them; dir 1 faces right. =====
@@ -176,25 +210,27 @@ export const blades = (c, t, ramp, bins, { flex = .3, w0 = 5 } = {}) => print(c,
 // a wooded slope: crowns as heaps of cuts between the line top(x) and the level `bottom`
 export const grove = (c, W, top, bottom, ramps, size, dir, seed, { dens = 1, tall = 1.05, conifer = false, x0 = -60, x1 = W + 60 } = {}) => {
   const r = rng(seed); for (let v = 0; v < 1; v += .085 / dens) for (let x = x0; x < x1; x += size * 1.15) { const X = x + r() * size, y = lerp(top(X), bottom, v) + size * .4 * r(), R = size * (.7 + .6 * r()), ramp = ramps[Math.floor(r() * ramps.length)], q = [];
-    if (conifer) { const h = R * 3.2; F(c, ramp[0], (p) => poly(p, [[X - R * .55, y], [X, y - h], [X + R * .55, y]])); for (let i = 0; i < 20; i++) { const u = r(), e = r() * 2 - 1; q.push({ x: X + e * R * .55 * u, y: y - h * (1 - u), a: Math.PI / 2 - e * 1.1, l: R * (.3 + .35 * u), w: R * .07, tone: .42 + .34 * e * Math.sign(dir[0]) * -1 * -1 + .3 * (r() - .5) }); } }
-    else { const tl = r() < .16 ? 1.7 : tall; F(c, ramp[1], (p) => oval(p, X, y, R * .8, R * tl * .8)); for (let k = 0; k < 17; k++) { const a = r() * TAU, d = Math.sqrt(r()), nx = Math.cos(a) * d, ny = Math.sin(a) * d; q.push({ x: X + nx * R * .9, y: y + ny * R * tl * .9, a: a + 1.57 + r() * .8, l: R * .62, w: R * .13, tone: .5 + .36 * (nx * dir[0] + ny * dir[1]) + .22 * (r() - .5) - .1 * v }); } }
+    if (conifer) { const h = R * 3.2; F(c, ramp[0], (p) => poly(p, [[X - R * .55, y], [X, y - h], [X + R * .55, y]])); for (let i = 0; i < 13; i++) { const u = r(), e = r() * 2 - 1; q.push({ x: X + e * R * .55 * u, y: y - h * (1 - u), a: Math.PI / 2 - e * 1.1, l: R * (.3 + .35 * u), w: R * .12, tone: .36 + .26 * e * Math.sign(dir[0]) + .12 * (r() - .5) }); } }
+    else { const tl = r() < .16 ? 1.7 : tall; F(c, ramp[1], (p) => oval(p, X, y, R * .8, R * tl * .8)); for (let k = 0; k < 11; k++) { const a = r() * TAU, d = Math.sqrt(r()), nx = Math.cos(a) * d, ny = Math.sin(a) * d; q.push({ x: X + nx * R * .9, y: y + ny * R * tl * .9, a: a + 1.57 + r() * .8, l: R * .75, w: R * .32, tone: .5 + .36 * (nx * dir[0] + ny * dir[1]) + .1 * (r() - .5) - .1 * v }); } }
     print(c, ramp, sorted(ramp, q), (p, m) => cut(p, m.x, m.y, m.a, m.l, m.w)); }
 };
 // a mountain: folded ground under the skyline top(x). Every cut runs down the fall line and is lit by the slope it lies on.
 export const massif = (c, W, top, bottom, ramp, dir, seed, { fold = 230, snow = null, line = .5, n = 5200, size = 30 } = {}) => {
   const nz = noise2(seed), hgt = (x, y) => { let s = 0, a = 1, f = 1 / fold; for (let o = 0; o < 4; o++) { s += a * (1 - Math.abs(nz(x * f + o * 7.3, y * f * .42 + o * 3.1)) * 2); a *= .5; f *= 2.05; } return s; };
   F(c, ramp[1], (q) => { q.moveTo(-70, bottom); for (let x = -70; x <= W + 70; x += 7) q.lineTo(x, top(x)); q.lineTo(W + 70, bottom); q.closePath(); });
-  const rock = [], ice = []; for (let i = 0; i < n; i++) { const x = hash(i, seed) * (W + 140) - 70, T = top(x), D = bottom - T, v = Math.pow(hash(i, seed + 1), snow ? 1.45 : .9), y = T + 2 + v * D; if (D < 4) continue; const e = 7, gx = (hgt(x + e, y) - hgt(x - e, y)) * 5.5, gy = (hgt(x, y + e) - hgt(x, y - e)) * 3, face = clamp(.5 - .34 * (gx * dir[0] + gy * dir[1] * .4) * -1 * -1), h = hash(i, seed + 2), m = { x, y, a: Math.PI / 2 - clamp(gx * 1.1, -1.05, 1.05), l: size * (.6 + .9 * h) * (.5 + .7 * Math.sqrt(v)), w: size * .1 * (.7 + .6 * hash(i, seed + 3)), tone: clamp(face + .16 * (h - .5) - .08 * v, .01, .99), b: 0 };
+  const rock = [], ice = []; for (let i = 0; i < n; i++) { const x = hash(i, seed) * (W + 140) - 70, T = top(x), D = bottom - T, v = Math.pow(hash(i, seed + 1), snow ? 1.45 : .9), y = T + 2 + v * D; if (D < 4) continue; const e = 7, gx = (hgt(x + e, y) - hgt(x - e, y)) * 5.5, gy = (hgt(x, y + e) - hgt(x, y - e)) * 3, face = clamp(.5 - .34 * (gx * dir[0] + gy * dir[1] * .4) * -1 * -1), h = hash(i, seed + 2), m = { x, y, a: Math.PI / 2 - clamp(gx * 1.1, -1.05, 1.05), l: size * (.9 + 1.2 * h) * (.5 + .7 * Math.sqrt(v)), w: size * .17 * (.7 + .6 * hash(i, seed + 3)), tone: clamp(face + .07 * (h - .5) - .08 * v, .01, .99), b: 0 };
     if (snow && v * D < line * (1 + .55 * hgt(x * .7, y) * .4) * (.6 + .5 * face)) ice.push(m); else rock.push(m); }
-  print(c, ramp, sorted(ramp, rock), (q, m) => cut(q, m.x, m.y, m.a, m.l, m.w)); if (snow) print(c, snow, sorted(snow, ice), (q, m) => cut(q, m.x, m.y, m.a, m.l * .95, m.w * 1.35));
+  print(c, ramp, sorted(ramp, rock), (q, m) => cut(q, m.x, m.y, m.a, m.l, m.w), { fat: 2.7, alpha: .85 }); if (snow) print(c, snow, sorted(snow, ice), (q, m) => cut(q, m.x, m.y, m.a, m.l * .95, m.w * 1.15), { alpha: .8, fat: 2.7 });
 };
-// light from a lamp: spokes of cuts, longer and thinner outward. inks from the hottest to the faintest.
-export const glow = (c, x, y, r, inks, seed = 1, t = 0) => inks.slice().reverse().forEach((ink, i, all) => { const R = r * (1 - i / all.length * .72); F(c, ink, (q) => { const n = 40; for (let k = 0; k < n; k++) { const a = (k + .8 * hash(k, seed + i)) / n * TAU, u = .5 + .5 * hash(k, seed + 9 + i), b = R * (.42 + .1 * u), e = R * (.62 + .38 * u) * (1 + .03 * Math.sin(t * 1.7 + k * 2)); slit(q, x + Math.cos(a) * b * .4, y + Math.sin(a) * b * .4, x + Math.cos(a) * e, y + Math.sin(a) * e, R * .05); } circle(q, x, y, R * .5); }); });
-// mist: banks of many thin level cuts, drifting with the air and thinning at the edges
-export const mist = (c, W, t, y, h, inks, seed, { n = 5, size = 1, speed = 9 } = {}) => inks.forEach((ink, j) => F(c, ink, (q) => { for (let b = 0; b < n; b++) { const w = (420 + 420 * hash(b, seed)) * size, span = W + 2 * w, X = frac(b / n + .15 * hash(b, seed + 1) + (t * speed * (.7 + .6 * hash(b, seed + 2)) + 14 * Math.sin(t * .09 + b)) / span) * span - w; for (let i = 0; i < 15; i++) { const e = hash(i + b * 40, seed + 3 + j) * 2 - 1, g = hash(i + b * 40, seed + 11 + j), u = 1 - e * e; cut(q, X + (g - .5) * w * .7, y + e * h * .5 + j * h * .07 + 3 * Math.sin(t * .25 + i + b), .02 * Math.sin(i * 2.1), w * (.25 + .5 * u * hash(i, seed + b)), (2 + 5.5 * u * g) * size, 5 * Math.sin(i * 1.7) * size); } } }));
+// light from a lamp: a soft bloom, brightest at the lamp. ink is a hex colour
+export const glow = (c, x, y, r, ink, power = .55) => { const g = c.createRadialGradient(x, y, 0, x, y, r), a = (v) => ink + Math.round(255 * v * power).toString(16).padStart(2, '0'); [[0, 1], [.18, .62], [.42, .26], [.7, .08], [1, 0]].forEach(([u, v]) => g.addColorStop(u, a(v))); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); };
+// mist: a few soft banks, each painted once in broad thin strokes, drifting with the air
+const BANKS = new Map();
+export const mist = (c, W, t, y, h, inks, seed, { n = 5, size = 1, speed = 9 } = {}) => { const w = 900 * size, H = h * 2.2; for (let b = 0; b < n; b++) { const key = [seed, b, w, H].join(); let v = BANKS.get(key); if (!v) { const K = .5; v = document.createElement('canvas'); v.width = w * K; v.height = H * K; const x = v.getContext('2d'), L = []; x.scale(K, K); for (let i = 0; i < 90; i++) { const e = (hash(i, seed + b) + hash(i, seed + b + 50)) - 1, g = hash(i, seed + b + 90) * 2 - 1, u = 1 - e * e; L.push({ x: w * (.5 + e * .3), y: H * (.5 + g * .3 * u), a: .03 * (hash(i, 3) - .5), l: w * (.18 + .2 * hash(i, 4)), w: H * (.1 + .16 * hash(i, 5)), ink: mixed(inks, clamp(.5 - g * .45)) }); } strokes(x, L, .13); BANKS.set(key, v); }
+    const span = W + 2 * w, X = frac(b / n + .15 * hash(b, seed + 1) + (t * speed * (.7 + .6 * hash(b, seed + 2)) + 14 * Math.sin(t * .09 + b)) / span) * span - w * 1.5; c.drawImage(v, X, y - H / 2 + 4 * Math.sin(t * .2 + b) + h * .3 * (hash(b, seed + 7) - .5), w, H); } };
 // ground seen in perspective: broad cuts that break it into patches, then blades. at(i) gives { x, y, k, tone } for spot i,
 // k being pixels per metre there, or null. Drawn far to near.
 export const ground = (c, ramp, n, at, seed, { broad = 1, blade = 1, level = 0, patch = .5, tuft = true } = {}) => {
-  const nz = noise2(seed), A = [], B = []; for (let i = 0; i < n; i++) { const o = at(i, 0); if (!o) continue; const v = nz(o.x / o.k * patch * 1.7, 90 * patch / o.k * 4), h = hash(i, seed); if (!tuft || i % 3 === 0) A.push({ ...o, l: o.k * (.5 + .7 * h) * broad, w: o.k * .05 * broad + .8, a: level + .16 * (hash(i, seed + 1) - .5), tone: o.tone - .1 + .22 * v + .16 * (h - .5) }); else B.push({ ...o, l: o.k * (.13 + .2 * h) * blade, w: o.k * .017 * blade + .5, a: -Math.PI / 2 + (hash(i, seed + 2) - .4) * 1.1, tone: o.tone + .16 * v + .5 * (hash(i, seed + 3) - .5) }); }
+  const nz = noise2(seed), A = [], B = []; for (let i = 0; i < n; i++) { const o = at(i, 0); if (!o) continue; const v = nz(o.x / o.k * patch * 1.7, 90 * patch / o.k * 4), h = hash(i, seed); if (!tuft || i % 2 === 0) A.push({ ...o, l: o.k * (.5 + .7 * h) * broad, w: o.k * .085 * broad + 1, a: level + .16 * (hash(i, seed + 1) - .5), tone: o.tone - .1 + .22 * v + .16 * (h - .5) }); else B.push({ ...o, l: o.k * (.13 + .2 * h) * blade, w: o.k * .017 * blade + .5, a: -Math.PI / 2 + (hash(i, seed + 2) - .4) * 1.1, tone: o.tone + .16 * v + .24 * (hash(i, seed + 3) - .5) }); }
   for (const [L, lift] of [[A, 0], [B, .4]]) { L.sort((a, b) => a.k - b.k); for (let i = 0; i < L.length; i += 650) print(c, ramp, sorted(ramp, L.slice(i, i + 650)), (q, m) => cut(q, m.x, m.y - m.l * lift, m.a, m.l, m.w, lift ? m.w : 0)); }
 };

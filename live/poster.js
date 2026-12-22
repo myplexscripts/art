@@ -1,17 +1,17 @@
 // The poster: a framed picture with a title, fitted to any screen shape. Each scene module supplies
 // make(W, H) (its geometry for a W x H window), paint(ctx, p, t, G), and its title, number, text ink and dark frame ink.
-import * as nocturne from './s-nocturne.js?v=20261019-after-hours-detail';
-import * as weather from './s-weather.js?v=20261019-after-hours-detail';
-import * as windows from './s-window.js?v=20261019-after-hours-detail';
-import * as daybreak from './s-daybreak.js?v=20261019-after-hours-detail';
-import * as deep from './s-deep.js?v=20261019-after-hours-detail';
-import * as orbit from './s-orbit.js?v=20261019-after-hours-detail';
-import * as music from './s-music.js?v=20261019-after-hours-detail';
-import * as geometry from './s-geometry.js?v=20261019-after-hours-detail';
-import * as dreamscapes from './s-dreamscapes.js?v=20261019-after-hours-detail';
-import * as almanac from './s-almanac.js?v=20261019-after-hours-detail';
-import { C, M, FONT } from './kit.js?v=20261019-after-hours-detail';
-import { scalePosterText } from './typography.js?v=20261019-after-hours-detail';
+import * as nocturne from './s-nocturne.js?v=20261222-gouache';
+import * as weather from './s-weather.js?v=20261222-gouache';
+import * as windows from './s-window.js?v=20261222-gouache';
+import * as daybreak from './s-daybreak.js?v=20261222-gouache';
+import * as deep from './s-deep.js?v=20261222-gouache';
+import * as orbit from './s-orbit.js?v=20261222-gouache';
+import * as music from './s-music.js?v=20261222-gouache';
+import * as geometry from './s-geometry.js?v=20261222-gouache';
+import * as dreamscapes from './s-dreamscapes.js?v=20261222-gouache';
+import * as almanac from './s-almanac.js?v=20261222-gouache';
+import { C, M, FONT } from './kit.js?v=20261222-gouache';
+import { scalePosterText } from './typography.js?v=20261222-gouache';
 
 // Each series lists its own scenes; a series with none yet is left out.
 export const SERIES = [nocturne, weather, windows, daybreak, deep, orbit, music, geometry, dreamscapes, almanac].filter((s) => Object.keys(s.scenes).length);

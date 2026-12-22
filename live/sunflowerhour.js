@@ -1,6 +1,6 @@
 // Almanac Series No. 02: Sunflower Hour. Summer: a lane between sunflowers, a wind pump, and thunderheads piling up far off.
 // Gusts cross the field as waves you can follow; the pump turns by exactly the wind that has gone through it.
-import { TAU, clamp, lerp, smooth, hash, noise, F, S, poly, circle, oval, cut, slit, limb, sorted, print, wind, blown, lean, camera, plate, lay, settled, sky, cloud, grove, ground } from './cutlight.js?v=20261019-after-hours-detail';
+import { TAU, clamp, lerp, smooth, hash, noise, F, S, poly, circle, oval, cut, slit, limb, sorted, print, wind, blown, lean, camera, plate, lay, settled, sky, cloud, grove, ground } from './gouache.js?v=20261222-gouache';
 
 export const title = 'SUNFLOWER HOUR', no = 'No. 02', text = '#1f5a63', dark = '#16323f', audio = 'lavender';
 const SKY = ['#1f6d86', '#3b8a9c', '#67a8ab', '#9cc5b8', '#cfdcc0', '#f2e6c4'], SUN = [-.7, -.71], EYE = 2.75;

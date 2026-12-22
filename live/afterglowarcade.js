@@ -1,5 +1,5 @@
 // A perspective procession of iridescent arches, inspired by Chilltronics.
-import { make as geometry, setup, gradient, glow, disc, hash, TAU } from './art-kit.js?v=20261019-after-hours-detail';
+import { make as geometry, setup, gradient, glow, disc, hash, TAU } from './art-kit.js?v=20261222-gouache';
 export const title='Afterglow Arcade', no='No. 09', text='#d7d2fc', dark='#18102d', audio=false, textless=true;
 let archSurface, stageSurface;
 const depthMasks = new Map();

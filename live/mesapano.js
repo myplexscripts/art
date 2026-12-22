@@ -4,7 +4,7 @@
 // tumbleweed, meteor or pair of headlights) also comes round a whole number of times, so time LOOP is time 0 again
 // and a recording of one loop repeats without a seam.
 // Drawn in 1080-tall design units; any width is more plain, never a stretched one.
-import { mulberry, clamp, poly, circle, pill, star4, TAU, frac } from './geom.js?v=20261019-after-hours-detail';
+import { mulberry, clamp, poly, circle, pill, star4, TAU, frac } from './geom.js?v=20261222-gouache';
 
 export const title = 'Desert Mesa Drift', LOOP = 360;
 const D = { sky: '#1a1338', r1: '#2c1a4c', r2: '#55285a', r3: '#93405a', far: '#b55f4e', mid: '#4a2148', f1: '#7a3550', f2: '#5c284c', f3: '#3d1d42', ink: '#120b22', gold: '#f0bd4d', crater: '#e6ab42', cream: '#f2e5c3' };

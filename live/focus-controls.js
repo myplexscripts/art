@@ -1,5 +1,5 @@
-import { focusTimer, countdownText } from './focus-timer.js?v=20261019-after-hours-detail';
-import { lockPage } from './scroll-lock.js?v=20261019-after-hours-detail';
+import { focusTimer, countdownText } from './focus-timer.js?v=20261222-gouache';
+import { lockPage } from './scroll-lock.js?v=20261222-gouache';
 
 const FACE = 'var(--face, "Barlow Condensed", system-ui, sans-serif)';
 export const FOCUS_CSS = `

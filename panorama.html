@@ -13,7 +13,7 @@
 <canvas></canvas>
 <script type="module">
   // The Desert Mesa panorama, live: the plain drifts past forever, one six-minute loop after another.
-  import { make, paint } from './live/mesapano.js?v=20261019-after-hours-detail';
+  import { make, paint } from './live/mesapano.js?v=20261222-gouache';
   const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
   let G = null;
   const size = () => { const d = Math.min(2, devicePixelRatio); canvas.width = Math.round(innerWidth * d); canvas.height = Math.round(innerHeight * d); G = make(canvas.width, canvas.height); };

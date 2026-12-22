@@ -1,6 +1,6 @@
 // Almanac Series No. 07: Mountain Line. A small steam train rounds a high stone viaduct at first light. The line is a true
 // curve in space, each carriage sits on it by its own two bogies, and the steam is left behind to drift, rise and thin out.
-import { TAU, clamp, lerp, frac, smooth, hash, noise, F, S, poly, circle, oval, inside, cut, slit, form, blown, lean, camera, plate, lay, settled, sky, cloud, grove, massif, mist } from './cutlight.js?v=20261019-after-hours-detail';
+import { mixed, strokes, TAU, clamp, lerp, frac, smooth, hash, noise, F, S, poly, circle, oval, inside, cut, slit, form, blown, lean, camera, plate, lay, settled, sky, cloud, grove, massif, mist } from './gouache.js?v=20261222-gouache';
 
 export const title = 'MOUNTAIN LINE', no = 'No. 07', text = '#2f4a68', dark = '#1c2440', audio = 'train';
 const SKY = ['#5f7fa8', '#8398b4', '#b0abb8', '#dcb9ae', '#f3cba0', '#fbe3b4'], SUN = [.8, -.6];
@@ -81,7 +81,8 @@ export const paint = settled((c, p, t, G) => {
   c.save(); c.beginPath(); c.rect(-60, -60, W + 120, H + 120); c.clip(); for (const [q, i] of seen) i < 0 ? engine(c, G, q, s1) : carriage(c, G, q, i, s1); c.restore();
   // steam: one puff for each beat of the exhaust, left where it was made, then carried by the air, rising while it is hot
   const beat = 1.07, n0 = Math.floor(s1 / beat), puffs = []; for (let i = 0; i < 74; i++) { const sm = (n0 - i) * beat, age = (s1 - sm) / SPEED; if (sm < 0 || sm > LEN + 4) continue; const o = line(Math.min(sm - 1.5, LEN + 4), 0, 3.9), id = n0 - i, e = P(o[0], o[1], o[2]), m = f / e[2], up = 3.2 * (1 - Math.exp(-age * .8)) + .28 * age, dx = 1.5 * (blown(e[0], t) - blown(e[0], t - age)) * .9, r = (.45 + 1.25 * (1 - Math.exp(-age * .55)) + .06 * age) * smooth((15.5 - age) / 9) * m; if (r > 5) puffs.push({ x: e[0] + dx * m + Math.sin(age * 1.4 + id) * .3 * m * Math.min(1, age), y: e[1] - (up + .4 * Math.sin(age * 1.1 + id * 2) * Math.min(1, age * .5)) * m, r, id, age }); } puffs.reverse();
-  const ST = ['#8f97b3', '#bfbbc6', '#e6d3c8', '#fdebcd']; F(c, ST[0], (q) => { for (const u of puffs) circle(q, u.x, u.y, u.r); }); F(c, ST[1], (q) => { for (const u of puffs) circle(q, u.x + u.r * .12, u.y - u.r * .14, u.r * .84); }); for (const [ink, a0, d, l] of [[ST[2], -.9, .56, .95], [ST[3], -.75, .74, .7]]) F(c, ink, (q) => { for (const u of puffs) for (let j = -1; j < 2; j++) { const a = a0 + j * .5 + .3 * Math.sin(u.id), D = u.r * d * (1 - .2 * Math.abs(j)); cut(q, u.x + Math.cos(a) * D, u.y + Math.sin(a) * D, a + Math.PI / 2, u.r * l, u.r * .13, -u.r * .12); } });
+  const PUFF = G.puff ??= [0, 1, 2].map((n) => { const v = document.createElement('canvas'); v.width = v.height = 160; const x = v.getContext('2d'), L = []; for (let i = 0; i < 70; i++) { const a = hash(i, n) * TAU, d = Math.pow(hash(i, n + 9), .6) * 46, e = Math.cos(a) * d, g = Math.sin(a) * d; L.push({ x: 80 + e, y: 80 + g, a: a + 1.57, l: 34 + 20 * hash(i, 4), w: 20 + 14 * hash(i, 5), o: e + g, ink: mixed(['#8f97b3', '#b5b4c4', '#d9cbc8', '#f0dcc8', '#fff0d6'], clamp(.5 + (e * .5 - g * .8) / 74)) }); } strokes(x, L.sort((a, b) => (b.y - b.x * .4) - (a.y - a.x * .4)), .7); return v; });
+  c.save(); for (const u of puffs) { const R = u.r * 1.75; c.globalAlpha = .9 * smooth((14.5 - u.age) / 9); c.drawImage(PUFF[((u.id % 3) + 3) % 3], u.x - R, u.y - R, 2 * R, 2 * R); } c.restore();
   lay(c, plate(c, G, 'wall', (q) => parapet(q, G, 1)));
   mist(c, W, t, H * .97, 130, ['#8094aa', '#b9babb', '#ead5bf'], 40, { n: 6, size: 1.5, speed: 16 });
 });

@@ -1,7 +1,7 @@
 // Dreamscapes No. 06: an empty city corner at night, cut through by one violet street lamp.
 // The whole block is painted twice: once in its night inks, and once in lamp-lit inks inside the cone of light,
 // so the beam reads as a flat, hand-painted shape. Walls catch the full cone; the ground only the oval pool.
-import { hash, frac, clamp, makeWorld, box, disc, oval, polygon, line, cloud } from './dream-kit.js?v=20261019-after-hours-detail';
+import { hash, frac, clamp, makeWorld, box, disc, oval, polygon, line, cloud } from './dream-kit.js?v=20261222-gouache';
 
 export const title = 'After Hours', no = 'No. 06', dark = '#191b37', text = '#191b37', audio = 'snowfall', grain = true;
 
